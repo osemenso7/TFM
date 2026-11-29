@@ -1,7 +1,7 @@
 import { useContext, useEffect } from 'react';
 import { CategoriesContext } from '../Context/CategoriesContext';
 
-const useCategoriesMarked = (selectedCategories) => {
+const useCategoriesMarked = (savedCategories) => {
     const context = useContext(CategoriesContext);
 
     if (!context) {
@@ -11,16 +11,16 @@ const useCategoriesMarked = (selectedCategories) => {
     const { categoriesMarked, setCategoriesMarked } = context;
 
     useEffect(() => {
-        if (selectedCategories === null) return;
+        if (savedCategories === null) return;
 
         setCategoriesMarked((currentCategoriesMarked) => {
             if (currentCategoriesMarked === null) {
-                return selectedCategories;
+                return savedCategories;
             }
 
             return currentCategoriesMarked;
         });
-    }, [selectedCategories, setCategoriesMarked]);
+    }, [savedCategories, setCategoriesMarked]);
 
     const handleCategoriesSelected = (categoryId, isChecked) => {
         setCategoriesMarked((currentCategoriesMarked) =>

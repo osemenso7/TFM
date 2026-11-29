@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { requestCategories, requestSelectedCategories } from '../Services/CategoriesService';
+import { requestCategories, requestSavedCategories } from '../Services/CategoriesService';
 
 const useCategories = (token) => {
     const [categories, setCategories] = useState([]);
-    const [selectedCategories, setSelectedCategories] = useState(null);
+    const [savedCategories, setSavedCategories] = useState(null);
     const [categoriesError, setCategoriesError] = useState('');
 
     useEffect(() => {
@@ -12,10 +12,10 @@ const useCategories = (token) => {
         const loadCategories = async () => {
             try {
                 const categories = await requestCategories(token);
-                const selectedCategoriesIds = await requestSelectedCategories(token);
+                const savedCategoriesIds = await requestSavedCategories(token);
 
                 setCategories(categories);
-                setSelectedCategories(selectedCategoriesIds);
+                setSavedCategories(savedCategoriesIds);
             } catch (error) {
                 setCategoriesError(error.message);
             }
@@ -24,7 +24,7 @@ const useCategories = (token) => {
         loadCategories();
     }, [token]);
 
-    return { categories, selectedCategories, categoriesError };
+    return { categories, savedCategories, categoriesError };
 };
 
 export default useCategories;

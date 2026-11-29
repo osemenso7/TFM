@@ -1,74 +1,36 @@
-// import { useState, useRef } from 'react';
-import { useState, useRef, useEffect } from 'react';
-import { requestImportCsv } from '../Services/ImportService';
-import { saveSelectedCategories } from '../Services/CategoriesService';
+import { useState, Fragment } from 'react';
 
 import Category from '../Components/Category';
 import useAuth from '../Hooks/UseAuth';
 import useCategories from '../Hooks/UseCategories';
 import useCategoriesMarked from '../Hooks/UseCategoriesMarked';
+import useTableManager from '../Hooks/UseTableManager';
+import useImport from '../Hooks/UseImport';
+import useSave from '../Hooks/UseSave';
 
 import '../Styles/Sketch.css';
 
 const Sketch = () => {
 
-    const fileInputRef = useRef(null);
-
-    const { token } = useAuth();
-    const { categories, selectedCategories, categoriesError } = useCategories(token);
-    const { categoriesMarked, handleCategoriesSelected } = useCategoriesMarked(selectedCategories);
-
     const [processing, setProcessing] = useState(false);
     const [error, setError] = useState('');
 
-    const handleImport = () => {
-        fileInputRef.current.click();
-    }
+    const { token } = useAuth();
 
-    const handleFileSelected = async (event) => {
-        setError('');
-        setProcessing(true);
+    const { categories, savedCategories, categoriesError } = useCategories(token);
+    const { categoriesMarked, handleCategoriesSelected } = useCategoriesMarked(savedCategories);
 
-        const file = event.target.files?.[0];
+    const { fileInputRef, importData, handleImport, handleFileSelected } = useImport(token, setProcessing, setError);
+    const { handleSave } = useSave(token, categoriesMarked, setProcessing, setError);
 
-        if (!file) {
-            setProcessing(false);
-            return;
-        }
-
-        try {
-            await requestImportCsv(file, token);
-        } catch (error) {
-            setError(error.message || 'Invalid file');
-        } finally {
-            setProcessing(false);
-            event.target.value = '';
-        }
-    };
-
-    const handleSave = async () => {
-        setError('');
-        setProcessing(true);
-
-        try {
-            await handleSaveCategories();
-
-            // Pending: Save Import para dashboard
-        } catch (error) {
-            setError(error.message || 'Save error');
-        } finally {
-            setProcessing(false);
-        }
-    };
-
-    const handleSaveCategories = async () => {
-        await saveSelectedCategories(token, categoriesMarked);
-    };
+    const { getCategoryTransactions, getCategoryTotal, hasTransactions, isCategoryExpanded, handleToggleCategory, getTotal } = useTableManager(importData);
 
     const handleExport = () => {
         // Aquí puedes implementar la lógica para exportar los datos de las categorías seleccionadas
         console.log('Exportando categorías:', categoriesMarked);
     }
+
+    const total = getTotal(categoriesMarked);
 
     return (
         <div className="sketch">
@@ -86,7 +48,7 @@ const Sketch = () => {
                 <div className="workspace__header"> 
                     <input type="search" className="header__searchBar" placeholder=" Buscar..."/>
                     <div className="header__buttons"> 
-                        <button type="button" className="buttons__exportBtn" onClick={handleExport}>
+                        <button type="button" className="buttons__exportBtn" onClick={handleExport} disabled={processing}>
                             <span className="import__text"> Exportar </span>
                         </button>
                         <button type="button" className="buttons__importBtn" onClick={handleImport} disabled={processing}>
@@ -101,16 +63,65 @@ const Sketch = () => {
                 </div>
                 <div className="workspace__table"> 
                     {error && <p className="import__error">{error}</p>} 
-                    <table className="table_import">
+
+                    <table className="table_data">
+                        <thead>
+                            <tr>
+                                <th>Categories</th>
+                                {importData && (
+                                    <th>{importData.filename}</th>
+                                )}
+                            </tr>
+                        </thead>
+
                         <tbody>
                             {categories
                                 .filter((category) => categoriesMarked.includes(category.id))
                                 .map((category) => (
-                                <tr key={category.id}>
-                                    <td>{category.name}</td>
-                                </tr>
-                            ))}
+                                    <Fragment key={category.id}>
+                                        <tr className="data__category">
+                                            <td>
+                                                {hasTransactions(category.id) ? (
+                                                    <button type="button" className="category__toggle" onClick={() => handleToggleCategory(category.id)} aria-expanded={isCategoryExpanded(category.id)} >
+                                                        <span className="category__arrow" aria-hidden="true" />
+                                                        {category.name}
+                                                    </button>
+                                                ) : (
+                                                    <span className="category__cell">
+                                                        {category.name}
+                                                    </span>
+                                                )}
+                                            </td>
+
+                                            {importData && (
+                                                <td className='category__amount'>
+                                                    {getCategoryTotal(category.id).toFixed(2)} €
+                                                </td>
+                                            )}
+                                        </tr>
+
+                                        {importData && isCategoryExpanded(category.id) &&
+                                            getCategoryTransactions(category.id).map((transaction) => (
+                                                <tr key={transaction.id} className="data__transaction">
+                                                    <td>{transaction.concept}</td>
+                                                    <td className='transaction__amount'>{transaction.amount.toFixed(2)} €</td>
+                                                </tr>
+                                            ))
+                                        }
+                                    </Fragment>
+                                ))}
                         </tbody>
+
+                        {importData && (
+                            <tfoot>
+                                <tr className="data__total">
+                                    <td>Total</td>
+                                    <td className="total__amount" data-status={Math.sign(total)}>
+                                        {getTotal(categoriesMarked).toFixed(2)} €
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        )}
                     </table>
                 </div>
             </div>

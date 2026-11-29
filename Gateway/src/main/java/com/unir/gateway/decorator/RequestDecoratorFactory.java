@@ -1,11 +1,12 @@
 package com.unir.gateway.decorator;
 
-import com.unir.gateway.model.GatewayRequest;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
 import org.springframework.stereotype.Component;
+
+import com.unir.gateway.model.GatewayRequest;
+
+import lombok.RequiredArgsConstructor;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * This class is responsible for creating decorators for the GatewayRequest object.
@@ -34,7 +35,7 @@ public class RequestDecoratorFactory {
             return switch (request.getTargetMethod().name().toUpperCase()) {
                 case "GET" -> new GetRequestDecorator(request);
                 case "POST" -> new PostRequestDecorator(request, objectMapper);
-                case "DELETE" -> new DeleteRequestDecorator(request, objectMapper);
+                case "DELETE" -> new DeleteRequestDecorator(request);
                 case "PUT" -> new PutRequestDecorator(request, objectMapper);
                 case "PATCH" -> new PatchRequestDecorator(request, objectMapper);
                 default -> throw new IllegalArgumentException("Invalid http method");

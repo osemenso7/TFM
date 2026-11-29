@@ -3,6 +3,7 @@ package com.finantialWeb.FinantialWeb.module_imports.data.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 import com.finantialWeb.FinantialWeb.module_imports.utils.Consts;
 
 import jakarta.persistence.*;
@@ -32,6 +33,10 @@ public class Transaction {
     @JoinColumn(name = Consts.IMPORTID, nullable = false)
     @ManyToOne(fetch = FetchType.LAZY)
     private Import importFile;
+
+    @JoinColumn(name = Consts.CATEGORYID)
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Category category;
 
     public static Transaction createTransaction(String concept, LocalDate date, BigDecimal amount) {
 

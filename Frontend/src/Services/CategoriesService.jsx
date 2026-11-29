@@ -21,7 +21,7 @@ export const requestCategories = async (token) => {
     return data;
 };
 
-export const requestSelectedCategories = async (token) => {
+export const requestSavedCategories = async (token) => {
     const response = await fetch(`${API_URL}/selected`,
         {
             method: 'POST',

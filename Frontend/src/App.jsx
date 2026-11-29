@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { AuthProvider} from './Context/AuthContext';
+import { ImportProvider } from './Context/ImportContext';
 import { CategoriesProvider } from './Context/CategoriesContext';
 import useAuth from './Hooks/UseAuth';
 
@@ -57,7 +58,9 @@ function App() {
     return (
         <AuthProvider>
             <CategoriesProvider>
-                <AppContent/>
+                 <ImportProvider>
+                    <AppContent/>
+                </ImportProvider>
             </CategoriesProvider>
         </AuthProvider>
     );

@@ -23,14 +23,7 @@ export const AuthProvider = ({ children }) => {
         setToken(null);
     };
 
-    const authContextValue = {
-        user,
-        token,
-        isAuthenticated: !!token,
-        login,
-        logout,
-        register
-    };
+    const authContextValue = { user, token, isAuthenticated: !!token, login, logout, register };
 
     return (
         <AuthContext.Provider value={authContextValue}>

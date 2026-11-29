@@ -4,18 +4,17 @@ import java.io.IOException;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
 import com.finantialWeb.FinantialWeb.module_imports.service.ImportsService;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.ExceptionsImports;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,23 +29,57 @@ public class ImportsController {
     private final ImportsService importsService;
 
     @Operation(
-        operationId = "importsCSv",
+        operationId = "getLatestImport",
+        description = "Obtener la última importación del usuario",
+        summary = "Recupera la última importación y sus transacciones."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200",
+                    description = "Import retrieved successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ImportResponseDto.class))),
+            @ApiResponse(responseCode = "204",
+                    description = "No imports found",
+                    content = @Content),
+            @ApiResponse(responseCode = "401",
+                    description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500",
+                    description = "Internal server error")
+    })
+    @GetMapping()
+    public ResponseEntity<ImportResponseDto> getLatestImport() {
+
+        ImportResponseDto response = importsService.getLatestImport();
+
+        if (response == null) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+        operationId = "getIimports",
         description = "Importar movimientos bancarios",
         summary = "Recibe un archivo CSV de CaixaBank y procesa sus movimientos.")
     @ApiResponses(value = {
-         @ApiResponse(
-            responseCode = "204",
+        @ApiResponse(
+            responseCode = "200",
             description = "File processed successfully",
-            content = @Content
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ImportResponseDto.class)
+            )
         ),
         @ApiResponse(responseCode = "400", description = ExceptionsImports.INVALID_FILE),
         @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
         @ApiResponse(responseCode = "500",description = "Internal server error")
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Void> importCsv(@RequestParam("file") MultipartFile file) throws IOException {
-        importsService.importCsv(file);
+    public ResponseEntity<ImportResponseDto> importCsv(@RequestParam("file") MultipartFile file) throws IOException {
+        ImportResponseDto response = importsService.importCsv(file);
 
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(response);
     }
 }

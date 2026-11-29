@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
 import com.finantialWeb.FinantialWeb.module_imports.data.ImportJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Import;
@@ -43,12 +44,28 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class ImportsService {
 
+    private final UsersService usersService;
     private final ImportJpaRepository importRepository;
     private final TransactionJpaRepository transactionRepository;
-    private final UsersService usersService;
+
+    @Transactional(readOnly = true)
+    public ImportResponseDto getLatestImport() {
+
+        User user = getAuthenticatedUser();
+
+        Import importFile = importRepository.findFirstByUser_IdOrderByImportedAtDescIdDesc(user.getId()).orElse(null);
+
+        if (importFile == null) {
+            return null;
+        }
+
+        List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
+
+        return ImportResponseDto.from(importFile, transactions);
+    }
 
     @Transactional(rollbackFor = Exception.class)
-    public void importCsv(MultipartFile file) throws IOException {
+    public ImportResponseDto importCsv(MultipartFile file) throws IOException {
         validateFile(file);
         User user = getAuthenticatedUser();
 
@@ -105,7 +122,9 @@ public class ImportsService {
 
         // Associate generated import to each transaction and save them
         transactions.forEach(transaction ->transaction.setImportFile(savedImport));
-        transactionRepository.saveAll(transactions);    
+        List<Transaction> savedTransactions = transactionRepository.saveAll(transactions);
+
+        return ImportResponseDto.from(savedImport, savedTransactions);
     }
 
     private void validateFile(MultipartFile file) {
