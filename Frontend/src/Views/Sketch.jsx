@@ -117,7 +117,7 @@ const Sketch = () => {
                                 <tr className="data__total">
                                     <td>Total</td>
                                     <td className="total__amount" data-status={Math.sign(total)}>
-                                        {getTotal(categoriesMarked).toFixed(2)} €
+                                        {total.toFixed(2)} €
                                     </td>
                                 </tr>
                             </tfoot>

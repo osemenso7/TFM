@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { ImportContext } from '../Context/ImportContext';
 
-const useTableManger = (importData) => {
+const useTableManager = (importData) => {
 
     const context = useContext(ImportContext);
 
@@ -47,4 +47,4 @@ const useTableManger = (importData) => {
     return { getCategoryTransactions, getCategoryTotal, hasTransactions, isCategoryExpanded, handleToggleCategory, getTotal };
 };
 
-export default useTableManger;
+export default useTableManager;
