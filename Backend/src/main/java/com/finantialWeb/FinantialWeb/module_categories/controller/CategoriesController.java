@@ -41,7 +41,7 @@ public class CategoriesController {
             description = "Categories retrieved successfully",
             content = @Content(
                 mediaType = "application/json",
-                schema = @Schema(implementation = Category[].class)
+                schema = @Schema(implementation = CategoryDto[].class)
             )
         ),
         @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),

@@ -16,8 +16,6 @@ public class CategoryDto {
 
     private Long id;
     private String name;
-
-    @JsonProperty("isGlobal")
     private boolean isGlobal;
 
     @JsonProperty("isGlobal")
