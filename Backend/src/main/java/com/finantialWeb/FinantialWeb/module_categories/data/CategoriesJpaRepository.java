@@ -1,8 +1,17 @@
 package com.finantialWeb.FinantialWeb.module_categories.data;
 
-import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
+
 public interface CategoriesJpaRepository extends JpaRepository<Category, Long>, JpaSpecificationExecutor<Category> {
+
+    Category findByNameAndIsGlobalTrue(String name);
+
+    List<Category> findByIsGlobalTrueOrUser_Id(Long userId);
+
+    boolean existsByNameAndIsGlobalTrueOrNameAndUser_Id(String globalName, String userName, Long userId);
 }

@@ -22,7 +22,6 @@
 
 .categories__title {
     display: flex;
-    justify-content: center;
     font-size: clamp(1.5rem, 2vw, 2rem);
     text-decoration: underline;
     padding-bottom: 0.5rem;
@@ -32,6 +31,56 @@
     display: flex;
     flex-direction: column;
     min-width: max-content;
+}
+
+.categories__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-bottom: 0.5rem;
+}
+
+.header__title {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    text-decoration: underline;
+}
+
+.header__addBtn, .form__createBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    background-color: transparent;
+    border: 1px solid #000000;
+    border-radius: 4px;
+}
+
+.header__addBtn:hover, .form__createBtn:hover {
+    background-color: rgb(138, 223, 142);
+}
+
+.categories__form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: transparent;
+    max-width: 100%;
+    min-width: 0;
+    padding-bottom: 0.75rem;
+}
+
+.form__categoryName {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    box-sizing: border-box;
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid #485044;
+    border-radius: 4px;
+    outline: none;
 }
 
 .sketch__workspace {

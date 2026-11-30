@@ -2,9 +2,12 @@ package com.finantialWeb.FinantialWeb.module_categories.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.finantialWeb.FinantialWeb.module_categories.controller.model.CategoryDto;
+import com.finantialWeb.FinantialWeb.module_categories.controller.model.CreateCategoryDto;
 import com.finantialWeb.FinantialWeb.module_categories.controller.model.SaveSelectedCategoriesDto;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 import com.finantialWeb.FinantialWeb.module_categories.service.CategoriesService;
@@ -45,7 +48,7 @@ public class CategoriesController {
         @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping
-    public ResponseEntity<List<Category>> getAllCategories() {
+    public ResponseEntity<List<CategoryDto>> getAllCategories() {
         return ResponseEntity.ok(categoriesService.getAllCategories());
     }
 
@@ -91,5 +94,31 @@ public class CategoriesController {
         categoriesService.saveSelectedCategories(saveSelectedCategoriesDto.getCategoryIds());
 
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+        operationId = "createCategory",
+        description = "Crear una categoría personalizada",
+        summary = "Crea una categoría asociada al usuario autenticado."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "201",
+            description = "Category created successfully",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = CategoryDto.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = ExceptionsCategories.INVALID_CATEGORY + " / " + ExceptionsCategories.CATEGORY_ALREADY_EXISTS
+        ),
+        @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
+    @PostMapping
+    public ResponseEntity<CategoryDto> createCategory(@RequestBody CreateCategoryDto createCategoryDto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(categoriesService.createCategory(createCategoryDto.getName()));
     }
 }

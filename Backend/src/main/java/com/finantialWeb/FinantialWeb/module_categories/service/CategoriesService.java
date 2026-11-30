@@ -9,6 +9,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import com.finantialWeb.FinantialWeb.module_categories.controller.model.CategoryDto;
 import com.finantialWeb.FinantialWeb.module_categories.data.CategoriesJpaRepository;
 import com.finantialWeb.FinantialWeb.module_categories.data.UserCategoriesJpaRepository;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
@@ -33,8 +34,13 @@ public class CategoriesService {
     private final UserCategoriesJpaRepository userCategoriesRepository;
     private final UsersService usersService;
 
-    public List<Category> getAllCategories() {
-        return categoriesRepository.findAll();
+    public List<CategoryDto> getAllCategories() {
+        User user = getAuthenticatedUser();
+
+        return categoriesRepository.findByIsGlobalTrueOrUser_Id(user.getId())
+                                        .stream()
+                                        .map(CategoryDto::from)
+                                        .toList();
     }
 
     public List<Long> getSelectedCategories() {
@@ -46,6 +52,7 @@ public class CategoriesService {
                                             .toList();
     }
 
+    @SuppressWarnings("java:S1612")
     @Transactional 
     public void saveSelectedCategories(List<Long> categoryIds) {
         Long userId = getAuthenticatedUser().getId();
@@ -61,9 +68,12 @@ public class CategoriesService {
         }
 
         Set<Long> selectedCategoriesIds = new HashSet<>(categoryIds);
-        List<Category> existingCategories = categoriesRepository.findAllById(selectedCategoriesIds);
+        Set<Long> availableCategoryIds = categoriesRepository.findByIsGlobalTrueOrUser_Id(userId)
+                                                                .stream()
+                                                                .map(category -> category.getId())
+                                                                .collect(Collectors.toSet());
 
-        if (existingCategories.size() != selectedCategoriesIds.size()) {
+        if (!availableCategoryIds.containsAll(selectedCategoriesIds)) {
             throw new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND);
         }
 
@@ -82,6 +92,30 @@ public class CategoriesService {
 
         userCategoriesRepository.deleteAll(categoriesToDelete);
         userCategoriesRepository.saveAll(categoriesToAdd);
+    }
+
+    @Transactional
+    public CategoryDto createCategory(String name) {
+        User user = getAuthenticatedUser();
+
+        if (name == null || name.isBlank()) {
+            throw new InvalidCategoryException(ExceptionsCategories.INVALID_CATEGORY);
+        }
+
+        name = name.trim();
+
+        if (categoriesRepository.existsByNameAndIsGlobalTrueOrNameAndUser_Id(name, name, user.getId())) {
+            throw new InvalidCategoryException(ExceptionsCategories.CATEGORY_ALREADY_EXISTS);
+        }
+
+        Category category = new Category();
+        category.setName(name);
+        category.setGlobal(false);
+        category.setUser(user);
+
+        Category categoryCreated = categoriesRepository.save(category);
+
+        return CategoryDto.from(categoryCreated);
     }
 
     private User getAuthenticatedUser() {

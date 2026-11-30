@@ -8,4 +8,5 @@ public class ExceptionsCategories {
     
     public static final String INVALID_CATEGORY ="Invalid Category";
     public static final String CATEGORY_NOT_FOUND ="Category not found";
+    public static final String CATEGORY_ALREADY_EXISTS = "Category already exists";
 }

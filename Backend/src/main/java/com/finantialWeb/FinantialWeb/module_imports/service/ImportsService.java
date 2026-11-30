@@ -23,6 +23,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.finantialWeb.FinantialWeb.module_categories.data.CategoriesJpaRepository;
+import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
+import com.finantialWeb.FinantialWeb.module_categories.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
 import com.finantialWeb.FinantialWeb.module_imports.data.ImportJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepository;
@@ -47,6 +50,7 @@ public class ImportsService {
     private final UsersService usersService;
     private final ImportJpaRepository importRepository;
     private final TransactionJpaRepository transactionRepository;
+    private final CategoriesJpaRepository categoriesRepository;
 
     @Transactional(readOnly = true)
     public ImportResponseDto getLatestImport() {
@@ -103,6 +107,8 @@ public class ImportsService {
                 }
 
                 Transaction transaction = Transaction.createTransaction(concept, date, amount);
+                Category uncategorized = categoriesRepository.findByName(Consts.UNCATEGORIZED).orElseThrow();
+                transaction.setCategory(uncategorized);
                 transactions.add(transaction);
             }
         }

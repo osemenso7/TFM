@@ -64,3 +64,27 @@ export const saveSelectedCategories = async (token, categoryIds) => {
         throw new Error(data?.message || "Error al guardar las categorías");
     }
 };
+
+export const requestCreateCategory = async (token, name) => {
+    const response = await fetch(`${API_URL}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+            targetMethod: 'POST',
+            body: {
+                name: name
+            }
+        })
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(data?.message || 'Error al crear la categoría');
+    }
+
+    return data;
+};

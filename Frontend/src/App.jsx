@@ -11,8 +11,7 @@ import Register from './Views/Register.jsx';
 import Dashboard from './Views/Dashboard.jsx';
 import Sketch from './Views/Sketch.jsx';
 
-function AppContent() {
-    const { isAuthenticated } = useAuth();
+function AppContent({ isAuthenticated }) {
 
      return (
         <div className="App">
@@ -54,14 +53,22 @@ function AppContent() {
     );
 }
 
+function SessionProviders() {
+    const { isAuthenticated } = useAuth();
+
+    return (
+        <CategoriesProvider key={isAuthenticated}>
+            <ImportProvider>
+                <AppContent isAuthenticated={isAuthenticated}/>
+            </ImportProvider>
+        </CategoriesProvider>
+    );
+}
+
 function App() {
     return (
         <AuthProvider>
-            <CategoriesProvider>
-                 <ImportProvider>
-                    <AppContent/>
-                </ImportProvider>
-            </CategoriesProvider>
+            <SessionProviders/>
         </AuthProvider>
     );
 }

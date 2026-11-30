@@ -17,7 +17,7 @@ const Sketch = () => {
 
     const { token } = useAuth();
 
-    const { categories, savedCategories, categoriesError } = useCategories(token);
+    const { categories, globalCategories, userCategories, savedCategories, creatingCategory, handleToggleCreateCategory, handleCreateCategory } = useCategories(token, setProcessing, setError);
     const { categoriesMarked, handleCategoriesSelected } = useCategoriesMarked(savedCategories);
 
     const { fileInputRef, importData, handleImport, handleFileSelected } = useImport(token, setProcessing, setError);
@@ -37,11 +37,36 @@ const Sketch = () => {
             <div className="sketch__categories">  
                 <h2 className="categories__title">Categories</h2>
                 <div className="categories__list">  
-                    {categories
+                    {globalCategories
                         .map((category) => (
                         <Category key={category.id} id={category.id} name={category.name} isChecked={categoriesMarked.includes(category.id)} onMark={handleCategoriesSelected} />
                     ))}
                 </div>
+
+                <div className="categories__header">
+                    <h2 className="header__title">Custom</h2>
+
+                    <button type="button" className="header__addBtn" onClick={handleToggleCreateCategory} disabled={processing} aria-expanded={creatingCategory} aria-label="Crear categoría">
+                        {creatingCategory ? '−' : '+'}
+                    </button>
+                </div>
+
+                {creatingCategory && (
+                    <form className="categories__form" onSubmit={(event) => handleCreateCategory(event, handleCategoriesSelected)}>
+                        <input type="text" className="form__categoryName" name="categoryName" placeholder="New Category..." maxLength={255} required/>
+
+                        <button type="submit" className="form__createBtn" disabled={processing}>+</button>
+                    </form>
+                )}
+
+                <div className="categories__list">  
+                    {userCategories
+                        .map((category) => (
+                        <Category key={category.id} id={category.id} name={category.name} isChecked={categoriesMarked.includes(category.id)} onMark={handleCategoriesSelected} />
+                    ))}
+                </div>
+
+                <form className="categories__form" onSubmit={(event) => handleCreateCategory(event, handleCategoriesSelected)}></form>
             </div>
 
             <div className="sketch__workspace">

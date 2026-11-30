@@ -1,6 +1,7 @@
 package com.finantialWeb.FinantialWeb.module_categories.data.model;
 
 import com.finantialWeb.FinantialWeb.module_categories.utils.Consts;
+import com.finantialWeb.FinantialWeb.module_users.data.model.User;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -17,6 +18,13 @@ public class Category {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = Consts.NAME, unique = true)
+    @Column(name = Consts.NAME, nullable = false)
     private String name;
+
+    @Column(name = Consts.IS_GLOBAL, nullable = false)
+    private boolean isGlobal;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = Consts.USER_ID)
+    private User user;
 }
