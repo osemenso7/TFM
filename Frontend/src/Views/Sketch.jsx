@@ -53,7 +53,7 @@ const Sketch = () => {
 
                 {creatingCategory && (
                     <form className="categories__form" onSubmit={(event) => handleCreateCategory(event, handleCategoriesSelected)}>
-                        <input type="text" className="form__categoryName" name="categoryName" placeholder="New Category..." maxLength={255} required/>
+                        <input type="text" className="form__categoryName" name="categoryName" placeholder="New Category..." required/>
 
                         <button type="submit" className="form__createBtn" disabled={processing}>+</button>
                     </form>
@@ -73,8 +73,6 @@ const Sketch = () => {
                         </div>
                     ))}
                 </div>
-
-                <form className="categories__form" onSubmit={(event) => handleCreateCategory(event, handleCategoriesSelected)}></form>
             </div>
 
             <div className="sketch__workspace">
@@ -115,7 +113,7 @@ const Sketch = () => {
                                         <tr className="data__category">
                                             <td>
                                                 {hasTransactions(category.id) ? (
-                                                    <button type="button" className="category__toggle" onClick={() => handleToggleCategory(category.id)}>
+                                                    <button type="button" className="category__toggle" onClick={() => handleToggleCategory(category.id)} aria-expanded={isCategoryExpanded(category.id)}>
                                                         <span className="category__arrow" aria-hidden="true" />
                                                         {category.name}
                                                     </button>

@@ -82,9 +82,10 @@ public class ImportsService {
                                                     .setDelimiter(';')
                                                     .get()
                                                     .parse(reader)
-            ) 
+            )
         {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            Category uncategorized = categoriesRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
 
             for (CSVRecord csvRecord : parser) {
 
@@ -107,7 +108,6 @@ public class ImportsService {
                 }
 
                 Transaction transaction = Transaction.createTransaction(concept, date, amount);
-                Category uncategorized = categoriesRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
                 transaction.setCategory(uncategorized);
                 transactions.add(transaction);
             }

@@ -83,6 +83,33 @@
     outline: none;
 }
 
+.list__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.item__deleteBtn {
+    background-color: transparent;
+    border: none;
+    color: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.item__deleteBtn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.item__deleteBtn:hover {
+    color: red;
+}
+
 .sketch__workspace {
     display: flex;
     flex-direction: column;
@@ -203,32 +230,6 @@
 
 .category__toggle[aria-expanded="true"] .category__arrow {
     transform: rotate(45deg);
-}
-
-.list__item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.item__deleteBtn {
-    background-color: transparent;
-    border: none;
-    color: inherit;
-    font-size: 1.2rem;
-}
-
-.item__deleteBtn svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-}
-
-.item__deleteBtn:hover {
-    color: red;
 }
 
 .data__transaction {

@@ -14,6 +14,7 @@ import com.finantialWeb.FinantialWeb.module_categories.data.CategoriesJpaReposit
 import com.finantialWeb.FinantialWeb.module_categories.data.UserCategoriesJpaRepository;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.UserCategory;
+import com.finantialWeb.FinantialWeb.module_categories.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
 import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepository;
@@ -126,7 +127,7 @@ public class CategoriesService {
         User user = getAuthenticatedUser();
 
         Category category = categoriesRepository.findByIdAndUser_IdAndIsGlobalFalse(categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
-        Category uncategorized = categoriesRepository.findByNameAndIsGlobalTrue("Sin categorizar").orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+        Category uncategorized = categoriesRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
 
         List<Transaction> transactions = transactionRepository.findByCategory_Id(categoryId);
         transactions.forEach(transaction -> transaction.setCategory(uncategorized));
