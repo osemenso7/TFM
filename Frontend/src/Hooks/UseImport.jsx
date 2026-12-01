@@ -62,7 +62,12 @@ const useImport = (token, setProcessing, setError) => {
         }
     };
 
-    return { fileInputRef, importData, handleImport, handleFileSelected };
+    const handleRefreshImport = async () => {
+        const data = await requestLatestImport(token);
+        setImportData(data);
+    };
+
+    return { fileInputRef, importData, handleImport, handleFileSelected, handleRefreshImport };
 };
 
 export default useImport;

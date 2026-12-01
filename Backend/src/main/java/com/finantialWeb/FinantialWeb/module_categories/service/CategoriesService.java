@@ -16,6 +16,8 @@ import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.UserCategory;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
+import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepository;
+import com.finantialWeb.FinantialWeb.module_imports.data.model.Transaction;
 import com.finantialWeb.FinantialWeb.module_users.data.model.User;
 import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
@@ -30,9 +32,10 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class CategoriesService {
 
+    private final UsersService usersService;
     private final CategoriesJpaRepository categoriesRepository;
     private final UserCategoriesJpaRepository userCategoriesRepository;
-    private final UsersService usersService;
+    private final TransactionJpaRepository transactionRepository;
 
     public List<CategoryDto> getAllCategories() {
         User user = getAuthenticatedUser();
@@ -116,6 +119,19 @@ public class CategoriesService {
         Category categoryCreated = categoriesRepository.save(category);
 
         return CategoryDto.from(categoryCreated);
+    }
+
+    @Transactional
+    public void deleteCategory(Long categoryId) {
+        User user = getAuthenticatedUser();
+
+        Category category = categoriesRepository.findByIdAndUser_IdAndIsGlobalFalse(categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+        Category uncategorized = categoriesRepository.findByNameAndIsGlobalTrue("Sin categorizar").orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+
+        List<Transaction> transactions = transactionRepository.findByCategory_Id(categoryId);
+        transactions.forEach(transaction -> transaction.setCategory(uncategorized));
+
+        categoriesRepository.delete(category);
     }
 
     private User getAuthenticatedUser() {

@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import com.finantialWeb.FinantialWeb.module_categories.controller.model.CategoryDto;
 import com.finantialWeb.FinantialWeb.module_categories.controller.model.CreateCategoryDto;
 import com.finantialWeb.FinantialWeb.module_categories.controller.model.SaveSelectedCategoriesDto;
-import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 import com.finantialWeb.FinantialWeb.module_categories.service.CategoriesService;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
@@ -120,5 +119,36 @@ public class CategoriesController {
     @PostMapping
     public ResponseEntity<CategoryDto> createCategory(@RequestBody CreateCategoryDto createCategoryDto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(categoriesService.createCategory(createCategoryDto.getName()));
+    }
+
+    @Operation(
+        operationId = "deleteCategory",
+        description = "Eliminar una categoría personalizada",
+        summary = "Elimina una categoría del usuario y reasigna sus transacciones."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "204",
+            description = "Category deleted successfully",
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = ExceptionsCategories.CATEGORY_NOT_FOUND
+        ),
+        @ApiResponse(
+            responseCode = "401",
+            description = ExceptionsUsers.USER_NOT_AUTHENTICATED
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Internal server error"
+        )
+    })
+    @DeleteMapping("/{categoryId}")
+    public ResponseEntity<Void> deleteCategory(@PathVariable Long categoryId) {
+        categoriesService.deleteCategory(categoryId);
+
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { requestCategories, requestSavedCategories, requestCreateCategory } from '../Services/CategoriesService';
+import { requestCategories, requestSavedCategories, requestCreateCategory, requestDeleteCategory } from '../Services/CategoriesService';
 
 const useCategories = (token, setProcessing, setError) => {
     const [categories, setCategories] = useState([]);
@@ -50,6 +50,27 @@ const useCategories = (token, setProcessing, setError) => {
         }
     };
 
+    const handleDeleteCategory = async (categoryId, handleCategoriesSelected, handleRefreshImport) => {
+        setError('');
+        setProcessing(true);
+
+        try {
+            await requestDeleteCategory(token, categoryId);
+
+            setCategories((currentCategories) =>
+                currentCategories.filter((category) => category.id !== categoryId)
+            );
+
+            handleCategoriesSelected(categoryId, false);
+
+            await handleRefreshImport();
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            setProcessing(false);
+        }
+    };
+
     const handleToggleCreateCategory = () => {
         setCreatingCategory((current) => !current);
     };
@@ -64,7 +85,8 @@ const useCategories = (token, setProcessing, setError) => {
         savedCategories,
         creatingCategory,
         handleToggleCreateCategory,
-        handleCreateCategory
+        handleCreateCategory,
+        handleDeleteCategory
     };
 };
 

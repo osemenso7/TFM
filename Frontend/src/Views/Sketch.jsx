@@ -17,10 +17,10 @@ const Sketch = () => {
 
     const { token } = useAuth();
 
-    const { categories, globalCategories, userCategories, savedCategories, creatingCategory, handleToggleCreateCategory, handleCreateCategory } = useCategories(token, setProcessing, setError);
+    const { categories, globalCategories, userCategories, savedCategories, creatingCategory, handleToggleCreateCategory, handleCreateCategory, handleDeleteCategory } = useCategories(token, setProcessing, setError);
     const { categoriesMarked, handleCategoriesSelected } = useCategoriesMarked(savedCategories);
 
-    const { fileInputRef, importData, handleImport, handleFileSelected } = useImport(token, setProcessing, setError);
+    const { fileInputRef, importData, handleImport, handleFileSelected, handleRefreshImport } = useImport(token, setProcessing, setError);
     const { handleSave } = useSave(token, categoriesMarked, setProcessing, setError);
 
     const { getCategoryTransactions, getCategoryTotal, hasTransactions, isCategoryExpanded, handleToggleCategory, getTotal } = useTableManager(importData);
@@ -46,7 +46,7 @@ const Sketch = () => {
                 <div className="categories__header">
                     <h2 className="header__title">Custom</h2>
 
-                    <button type="button" className="header__addBtn" onClick={handleToggleCreateCategory} disabled={processing} aria-expanded={creatingCategory} aria-label="Crear categoría">
+                    <button type="button" className="header__addBtn" onClick={handleToggleCreateCategory} disabled={processing} aria-expanded={creatingCategory}>
                         {creatingCategory ? '−' : '+'}
                     </button>
                 </div>
@@ -62,7 +62,15 @@ const Sketch = () => {
                 <div className="categories__list">  
                     {userCategories
                         .map((category) => (
-                        <Category key={category.id} id={category.id} name={category.name} isChecked={categoriesMarked.includes(category.id)} onMark={handleCategoriesSelected} />
+                        <div key={category.id} className="list__item">
+                            <Category id={category.id} name={category.name} isChecked={categoriesMarked.includes(category.id)} onMark={handleCategoriesSelected} />
+                            <button type="button" className="item__deleteBtn" onClick={() => handleDeleteCategory(category.id, handleCategoriesSelected, handleRefreshImport)} disabled={processing}>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M15 9L9 15M9 9L15 15" />
+                                </svg>
+                            </button>
+                        </div>
                     ))}
                 </div>
 
@@ -107,7 +115,7 @@ const Sketch = () => {
                                         <tr className="data__category">
                                             <td>
                                                 {hasTransactions(category.id) ? (
-                                                    <button type="button" className="category__toggle" onClick={() => handleToggleCategory(category.id)} aria-expanded={isCategoryExpanded(category.id)} >
+                                                    <button type="button" className="category__toggle" onClick={() => handleToggleCategory(category.id)}>
                                                         <span className="category__arrow" aria-hidden="true" />
                                                         {category.name}
                                                     </button>

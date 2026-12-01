@@ -10,4 +10,6 @@ import com.finantialWeb.FinantialWeb.module_imports.data.model.Transaction;
 public interface TransactionJpaRepository extends JpaRepository<Transaction, Long>, JpaSpecificationExecutor<Transaction> {
 
     List<Transaction> findByImportFile_Id(Long importId);
+
+    List<Transaction> findByCategory_Id(Long categoryId);
 }

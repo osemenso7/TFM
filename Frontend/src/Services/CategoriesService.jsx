@@ -88,3 +88,21 @@ export const requestCreateCategory = async (token, name) => {
 
     return data;
 };
+
+export const requestDeleteCategory = async (token, categoryId) => {
+    const response = await fetch(`${API_URL}/${categoryId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+            targetMethod: 'DELETE'
+        })
+    });
+
+    if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.message || 'Error al eliminar la categoría');
+    }
+};
