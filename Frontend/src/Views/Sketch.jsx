@@ -53,7 +53,7 @@ const Sketch = () => {
 
                 {creatingCategory && (
                     <form className="categories__form" onSubmit={(event) => handleCreateCategory(event, handleCategoriesSelected)}>
-                        <input type="text" className="form__categoryName" name="categoryName" placeholder="New Category..." required/>
+                        <input type="text" className="form__categoryName" name="categoryName" placeholder="New Category..." maxLength={255} required/>
 
                         <button type="submit" className="form__createBtn" disabled={processing}>+</button>
                     </form>
