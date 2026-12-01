@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef } from 'react';
-import { requestImportCsv, requestLatestImport } from '../Services/ImportService';
+import { requestImportCsv, requestLatestImport, requestUpdateTransactionCategory } from '../Services/ImportService';
 import { ImportContext } from '../Context/ImportContext';
 
 const useImport = (token, setProcessing, setError) => {
@@ -67,7 +67,21 @@ const useImport = (token, setProcessing, setError) => {
         setImportData(data);
     };
 
-    return { fileInputRef, importData, handleImport, handleFileSelected, handleRefreshImport };
+    const handleUpdateTransactionCategory = async (transactionId, categoryId) => {
+        setError('');
+        setProcessing(true);
+
+        try {
+            await requestUpdateTransactionCategory(token, transactionId, categoryId);
+            await handleRefreshImport();
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            setProcessing(false);
+        }
+    };
+
+    return { fileInputRef, importData, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory };
 };
 
 export default useImport;

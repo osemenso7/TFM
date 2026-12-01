@@ -26,6 +26,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.finantialWeb.FinantialWeb.module_categories.data.CategoriesJpaRepository;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 import com.finantialWeb.FinantialWeb.module_categories.utils.Consts;
+import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
+import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
 import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
 import com.finantialWeb.FinantialWeb.module_imports.data.ImportJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepository;
@@ -157,6 +159,15 @@ public class ImportsService {
 
             throw new InvalidImportException(ExceptionsImports.INVALID_HEADERS);
         }
+    }
+
+    @Transactional
+    public void updateTransactionCategory(Long transactionId, Long categoryId) {
+        User user = getAuthenticatedUser();
+        Transaction transaction = transactionRepository.findByIdAndImportFile_User_Id(transactionId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.TRANSACTION_NOT_FOUND));
+        Category category = categoriesRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(categoryId, categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+
+        transaction.setCategory(category);
     }
 
     private User getAuthenticatedUser() {

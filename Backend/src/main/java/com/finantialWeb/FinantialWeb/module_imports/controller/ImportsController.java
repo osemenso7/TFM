@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
+import com.finantialWeb.FinantialWeb.module_imports.controller.model.UpdateTransactionCategoryDto;
 import com.finantialWeb.FinantialWeb.module_imports.service.ImportsService;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.ExceptionsImports;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
@@ -18,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -81,5 +83,23 @@ public class ImportsController {
         ImportResponseDto response = importsService.importCsv(file);
 
         return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+        operationId = "updateTransactionCategory",
+        description = "Actualizar la categoría de una transacción",
+        summary = "Modifica la categoría de una transacción del usuario autenticado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Transaction category updated successfully", content = @Content),
+            @ApiResponse(responseCode = "400", description = ExceptionsImports.TRANSACTION_NOT_FOUND),
+            @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
+    @PatchMapping("/transactions/{transactionId}/category")
+    public ResponseEntity<Void> updateTransactionCategory(@PathVariable Long transactionId, @Valid @RequestBody UpdateTransactionCategoryDto updateTransactionCategoryDto) {
+        importsService.updateTransactionCategory(transactionId, updateTransactionCategoryDto.getCategoryId());
+
+        return ResponseEntity.noContent().build();
     }
 }

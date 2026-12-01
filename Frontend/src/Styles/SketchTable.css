@@ -1,0 +1,81 @@
+.workspace__table {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    flex: 1;
+    margin-top: clamp(1rem, 7vw, 8rem);
+    margin-left: clamp(1rem, 7vw, 8rem);
+}
+
+.table_sketchTable {
+    width: max-content;
+    border-collapse: collapse;
+}
+
+.table_sketchTable th {
+    background-color: rgb(102, 224, 108);
+    border: 1px solid #485044;
+    padding: 0.2rem 0.5rem;
+}
+
+.table_sketchTable th:first-child {
+    visibility: hidden;
+    border: none;
+}
+
+.table_sketchTable td {
+    border: 1px solid #485044;
+    padding: 0.2rem 0.5rem;
+}
+
+.sketchTable__categoryRow {
+    font-weight: 600;
+}
+
+.categoryRow__btnToggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 0.5rem;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    transition: color 0.15s ease;
+}
+
+.categoryRow__btnToggle:hover {
+    color: rgb(81, 177, 86);
+}
+
+.categoryRow__btnToggle:active {
+    color: rgb(102, 224, 108);
+}
+
+.dataToggle__arrow {
+    font-size: 0.7rem;
+    -webkit-text-stroke: 0.5px;
+    transition: transform 0.2s ease;
+}
+
+.categoryRow__btnToggle[aria-expanded="true"] .dataToggle__arrow {
+    transform: rotate(90deg);
+}
+
+.categoryRow__amount, .total__amount {
+    text-align: right;
+}
+
+.sketchTable__total {
+    background-color: rgb(226, 226, 225);
+    font-weight: 700;
+}
+
+.total__amount[data-status="-1"] {
+    color: rgb(183, 28, 28);
+}
+
+.total__amount[data-status="1"] {
+    color: rgb(46, 125, 50);
+}

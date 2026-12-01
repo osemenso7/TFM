@@ -1,0 +1,62 @@
+.data__transaction {
+    background-color: rgb(223, 243, 216);
+    font-size: 0.8rem;
+}
+
+.data__transaction > td:first-child {
+    padding-left: 2rem;
+}
+
+.transaction__concept {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.transaction__editor {
+    position: relative;
+}
+
+.editor__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    border: none;
+    color: inherit;
+}
+
+.editor__btn i {
+    font-size: 14px;
+}
+
+.editor__btn:hover {
+    color: rgb(223, 243, 216);
+}
+
+.editor__menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    min-width: max-content;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, .1);
+}
+
+.menu__option {
+    padding: 0.3rem .5rem;
+    background-color: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.menu__option:hover {
+    background-color: rgb(223, 243, 216);
+}

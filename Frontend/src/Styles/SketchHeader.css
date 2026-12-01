@@ -1,0 +1,44 @@
+.workspace__header {
+    display: flex;
+    gap: clamp(1rem, 5vw, 6rem);
+}
+
+.header__searchBar {
+    height: 2rem;
+    width: 70%;
+    min-width: max-content;
+    border-radius: 8px;
+    border: none;
+    box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.1);
+    padding-inline: 1rem;
+}
+
+.header__searchBar:focus {
+    outline: none;
+}
+
+.header__buttons {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.header__buttons > button {
+    height: 2rem;
+    width: 6rem;
+    border-radius: 8px;
+    background-color: rgb(102, 224, 108);
+    color: white;
+    border: none;
+}
+
+.header__buttons > button:hover {
+    background-color: rgb(81, 177, 86);
+}
+
+.header__buttons > button:active {
+    background-color: rgb(102, 224, 108);
+    
+    .import__text {
+        color: white;
+    }
+}
