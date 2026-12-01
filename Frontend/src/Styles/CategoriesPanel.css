@@ -47,8 +47,8 @@
     width: 1.2rem;
     height: 1.2rem;
     background-color: transparent;
-    border: 1px solid #000000;
     border-radius: 4px;
+    -webkit-text-stroke: 0.5px;
 }
 
 .header__addBtn:hover, .form__createBtn:hover {
@@ -73,7 +73,6 @@
     background-color: transparent;
     border: none;
     border-bottom: 1px solid #485044;
-    border-radius: 4px;
     outline: none;
 }
 
@@ -92,6 +91,7 @@
 
 .item__deleteBtn i {
     font-size: 16px;
+    -webkit-text-stroke: 0.5px;
 }
 
 .item__deleteBtn:hover {

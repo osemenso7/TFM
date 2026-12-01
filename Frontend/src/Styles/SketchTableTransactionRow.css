@@ -32,7 +32,11 @@
 }
 
 .editor__btn:hover {
-    color: rgb(223, 243, 216);
+    color: rgb(81, 177, 86);
+}
+
+.editor__btn:active {
+    color: rgb(102, 224, 108);
 }
 
 .editor__menu {
