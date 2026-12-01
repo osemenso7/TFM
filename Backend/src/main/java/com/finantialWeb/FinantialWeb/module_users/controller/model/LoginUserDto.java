@@ -1,10 +1,8 @@
 package com.finantialWeb.FinantialWeb.module_users.controller.model;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.Size;
+import lombok.*;
 
 @Data
 @Builder
@@ -12,9 +10,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LoginUserDto {
 
-    @NotBlank(message = "Login cannot be empty")
+    @NotBlank
+    @Size(max = 254)
     private String login;
 
-    @NotBlank(message = "Password cannot be empty")
+    @NotBlank
+    @Size(max = 72)
+    @ToString.Exclude
     private String password;
 }

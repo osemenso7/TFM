@@ -25,7 +25,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.finantialWeb.FinantialWeb.module_categories.data.CategoriesJpaRepository;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
-import com.finantialWeb.FinantialWeb.module_categories.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
 import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
@@ -33,6 +32,7 @@ import com.finantialWeb.FinantialWeb.module_imports.data.ImportJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Import;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Transaction;
+import com.finantialWeb.FinantialWeb.module_imports.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.ExceptionsImports;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.InvalidImportException;
 import com.finantialWeb.FinantialWeb.module_users.data.model.User;
@@ -98,7 +98,16 @@ public class ImportsService {
                     continue;
                 }
 
+                if (transactions.size() >= Consts.MAX_TRANSACTIONS) {
+                    throw new InvalidImportException(ExceptionsImports.INVALID_FILE);
+                }
+
                 String concept = csvRecord.get(0).trim();
+
+                if (concept.length() > Consts.MAX_STRING_LENGTH) {
+                    concept = concept.substring(0, Consts.MAX_STRING_LENGTH);
+                }
+
                 LocalDate date;
                 BigDecimal amount;
 
@@ -106,6 +115,10 @@ public class ImportsService {
                     date = LocalDate.parse(csvRecord.get(1).trim(), formatter);
                     amount = new BigDecimal(csvRecord.get(2).trim());
                 } catch (DateTimeParseException | NumberFormatException ex) {
+                    throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
+                }
+
+                if (amount.stripTrailingZeros().scale() > 2 || amount.abs().compareTo(Consts.MAX_AMOUNT) > 0) {
                     throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
                 }
 
@@ -119,8 +132,14 @@ public class ImportsService {
             throw new InvalidImportException(ExceptionsImports.EMPTY_FILE);
         }
 
+        String filename = file.getOriginalFilename();
+
+        if (filename.length() > Consts.MAX_STRING_LENGTH) {
+            filename = filename.substring(0, Consts.MAX_STRING_LENGTH - 4) + ".csv";
+        }
+
         Import importFile = Import.builder()
-                                    .filename(file.getOriginalFilename())
+                                    .filename(filename)
                                     .bank("CAIXABANK")
                                     .user(user)
                                     .importedAt(OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.SECONDS))
@@ -174,6 +193,6 @@ public class ImportsService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         
-        return usersService.findByUsernameOrMail(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
+        return usersService.findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
     }
 }

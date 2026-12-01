@@ -1,5 +1,7 @@
 package com.finantialWeb.FinantialWeb.module_imports.utils;
 
+import java.math.BigDecimal;
+
 public class Consts {
 
     private Consts() {
@@ -16,4 +18,9 @@ public class Consts {
     public static final String AMOUNT = "amount";
     public static final String IMPORTID = "import_id";
     public static final String CATEGORYID = "category_id";
+
+    public static final String UNCATEGORIZED = "Sin categorizar";
+    public static final int MAX_TRANSACTIONS = 10000;
+    public static final int MAX_STRING_LENGTH = 255;
+    public static final BigDecimal MAX_AMOUNT = new BigDecimal("9999999999.99");
 }

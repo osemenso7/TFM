@@ -16,6 +16,9 @@ spring:
                 - Path=/finantialweb/**
               filters:
                 - StripPrefix=1
+                - name: RequestSize
+                  args:
+                    maxSize: 6MB
 
           default-filters:
             - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
@@ -29,12 +32,8 @@ spring:
                   - POST
 
 management:
-  endpoint:
-    gateway:
-      access: ${ROUTE_TABLES_ENABLED:read-only}
-
   endpoints:
     web:
       exposure:
         include:
-          - "*"
+          - health

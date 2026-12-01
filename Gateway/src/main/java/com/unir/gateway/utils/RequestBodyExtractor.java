@@ -1,8 +1,5 @@
 package com.unir.gateway.utils;
 
-import java.util.concurrent.atomic.AtomicReference;
-
-import org.bouncycastle.util.Strings;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.HttpHeaders;
@@ -12,8 +9,6 @@ import org.springframework.web.server.ServerWebExchange;
 import com.unir.gateway.model.GatewayRequest;
 
 import lombok.RequiredArgsConstructor;
-import lombok.SneakyThrows;
-import reactor.core.publisher.Flux;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -29,48 +24,35 @@ public class RequestBodyExtractor {
 
     /**
      * This method extracts the body of the request and converts it into a GatewayRequest object.
-     * It first retains the DataBuffer, then splits it into a Flux of DataBuffers.
-     * It then converts the Flux of DataBuffers into a raw request string.
-     * The raw request string is then converted into a GatewayRequest object using the ObjectMapper.
-     * The headers of the request are then set, removing the Content-Length header and setting the Transfer-Encoding header to "chunked".
-     * The GatewayRequest object is then returned.
+     * It first reads the contents of the DataBuffer into a byte array.
+     * The byte array is then converted into a GatewayRequest object using the ObjectMapper.
+     * The headers of the request are then set, removing the Content-Length header
+     * and setting the Transfer-Encoding header to "chunked".
+     * The DataBuffer is always released in a finally block to prevent memory leaks.
      *
      * @param exchange the current server web exchange
      * @param buffer the data buffer containing the body of the request
      * @return a GatewayRequest object representing the request
      */
-    @SneakyThrows
     public GatewayRequest getRequest(ServerWebExchange exchange, DataBuffer buffer) {
-        DataBufferUtils.retain(buffer);
-        Flux<DataBuffer> cachedFlux = Flux.defer(() -> Flux.just(buffer.split(buffer.readableByteCount())));
-        String rawRequest = getRawRequest(cachedFlux);
-        DataBufferUtils.release(buffer);
-        GatewayRequest request = objectMapper.readValue(rawRequest, GatewayRequest.class);
-        request.setExchange(exchange);
 
-        // Set headers -- Needed: https://github.com/spring-cloud/spring-cloud-gateway/issues/894
-        HttpHeaders headers = new HttpHeaders();
-        headers.putAll(exchange.getRequest().getHeaders());
-        headers.remove(HttpHeaders.CONTENT_LENGTH);
-        headers.set(HttpHeaders.TRANSFER_ENCODING, "chunked");
-        request.setHeaders(headers);
-        return request;
-    }
-
-    /**
-     * This method converts a Flux of DataBuffers into a raw request string.
-     * It does this by subscribing to the Flux of DataBuffers, reading the bytes from each DataBuffer, and converting the bytes into a string.
-     *
-     * @param body the Flux of DataBuffers representing the body of the request
-     * @return a string representing the raw request
-     */
-    private String getRawRequest(Flux<DataBuffer> body) {
-        AtomicReference<String> rawRef = new AtomicReference<>();
-        body.subscribe(buffer -> {
+        try {
             byte[] bytes = new byte[buffer.readableByteCount()];
             buffer.read(bytes);
-            rawRef.set(Strings.fromUTF8ByteArray(bytes));
-        });
-        return rawRef.get();
+
+            GatewayRequest request = objectMapper.readValue(bytes, GatewayRequest.class);
+            request.setExchange(exchange);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.putAll(exchange.getRequest().getHeaders());
+            headers.remove(HttpHeaders.CONTENT_LENGTH);
+            headers.set(HttpHeaders.TRANSFER_ENCODING, "chunked");
+            request.setHeaders(headers);
+
+            return request;
+
+        } finally {
+            DataBufferUtils.release(buffer);
+        }
     }
 }

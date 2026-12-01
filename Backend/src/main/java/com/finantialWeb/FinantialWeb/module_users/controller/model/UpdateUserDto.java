@@ -16,22 +16,26 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UpdateUserDto {
 
-    @NotBlank(message = "Username is required")
-    @Size(min = 3, max = 30, message = "Username must contain between 3 and 30 characters")
+    @NotBlank
+    @Size(min = 3, max = 50)
+    @Pattern(regexp = "^[^@]+$")
     private String username;
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email format is invalid")
+    @NotBlank
+    @Email
+    @Size(max = 254)
     private String mail;
 
-    @NotBlank(message = "Name is required")
+    @NotBlank
+    @Size(min = 2, max = 100)
     private String name;
 
-    @NotBlank(message = "Surname is required")
+    @NotBlank
+    @Size(max = 100)
     private String surname;
 
-    @NotNull(message = "Birthday is required")
-    @Past(message = "Birthday must be in the past")
+    @NotNull
+    @Past
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
     private LocalDate birthday;
 }

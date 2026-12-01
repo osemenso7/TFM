@@ -1,5 +1,6 @@
 package com.finantialWeb.FinantialWeb.module_users.service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
@@ -12,6 +13,7 @@ import com.finantialWeb.FinantialWeb.module_users.controller.model.UpdateUserDto
 import com.finantialWeb.FinantialWeb.module_users.controller.model.UserDto;
 import com.finantialWeb.FinantialWeb.module_users.data.UserJpaRepository;
 import com.finantialWeb.FinantialWeb.module_users.data.model.User;
+import com.finantialWeb.FinantialWeb.module_users.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.*;
 
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,10 @@ public class UsersService {
 
     public Optional<User> findByUsernameOrMail(String login) {
         return useRepository.findByUsernameOrMail(login, login);
+    }
+
+    public Optional<User> findByUsername(String username) {
+        return useRepository.findByUsername(username);
     }
 
     public User findById(Long userId) {
@@ -50,6 +56,10 @@ public class UsersService {
             throw new UserAlreadyExistsException(ExceptionsUsers.USER_ALREADY_EXISTS);
         }
 
+        if (!isPasswordLengthValid(registerDto.getPassword())) {
+            throw new InvalidPasswordException(Consts.INVALID_PASSWORD);
+        }
+
         User user = User.builder()
                             .username(registerDto.getUsername())
                             .password(passwordEncoder.encode(registerDto.getPassword()))
@@ -67,15 +77,15 @@ public class UsersService {
     public UserDto login(String login, String password) {
         User user = findByUsernameOrMail(login).orElseThrow(() -> new InvalidCredentialsException(ExceptionsUsers.USER_INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED));
 
-        if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new InvalidCredentialsException(ExceptionsUsers.USER_INVALID_CREDENTIALS, HttpStatus.BAD_REQUEST);
+        if (!isPasswordLengthValid(password) || !passwordEncoder.matches(password, user.getPassword())) {
+            throw new InvalidCredentialsException(ExceptionsUsers.USER_INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED);
         }
 
         return UserDto.from(user);
     }
 
     public UserDto update(String username, UpdateUserDto updateUserDto) {
-        User user = findByUsernameOrMail(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
+        User user = findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
 
         if ((!user.getUsername().equals(updateUserDto.getUsername()) && useRepository.existsByUsername(updateUserDto.getUsername()))
                 || (!user.getMail().equals(updateUserDto.getMail()) && useRepository.existsByMail(updateUserDto.getMail()))) {
@@ -89,24 +99,28 @@ public class UsersService {
     }
 
     public void delete(String username) {
-        User user = findByUsernameOrMail(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
+        User user = findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
 
         useRepository.delete(user);
     }
 
     public void changePassword(String username, ChangePasswordDto changePwdDto) {
-        User user = findByUsernameOrMail(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
+        User user = findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
+
+        if (!isPasswordLengthValid(changePwdDto.getCurrentPassword()) || !isPasswordLengthValid(changePwdDto.getNewPassword())) {
+            throw new InvalidPasswordException(Consts.INVALID_PASSWORD);
+        }
 
         if (!passwordEncoder.matches(changePwdDto.getCurrentPassword(), user.getPassword())) {
-            throw new InvalidPasswordException("Invalid password");
+            throw new InvalidPasswordException(Consts.INVALID_PASSWORD);
         }
 
         if (!changePwdDto.getNewPassword().equals(changePwdDto.getConfirmationPassword())) {
-            throw new InvalidPasswordException("Passwords do not match");
+            throw new InvalidPasswordException(Consts.PASSWORDS_DO_NOT_MATCH);
         }
 
         if (passwordEncoder.matches(changePwdDto.getNewPassword(), user.getPassword())) {
-            throw new InvalidPasswordException("Invalid password");
+            throw new InvalidPasswordException(Consts.INVALID_PASSWORD);
         }
 
         user.setPassword(passwordEncoder.encode(changePwdDto.getNewPassword()));
@@ -115,4 +129,7 @@ public class UsersService {
         useRepository.save(user);
     }
 
+    private boolean isPasswordLengthValid(String password) {
+        return (password.getBytes(StandardCharsets.UTF_8).length <= 72);
+    }
 }
