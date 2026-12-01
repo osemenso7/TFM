@@ -107,7 +107,7 @@ public class ImportsService {
                 }
 
                 Transaction transaction = Transaction.createTransaction(concept, date, amount);
-                Category uncategorized = categoriesRepository.findByName(Consts.UNCATEGORIZED).orElseThrow();
+                Category uncategorized = categoriesRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
                 transaction.setCategory(uncategorized);
                 transactions.add(transaction);
             }
