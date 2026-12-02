@@ -11,7 +11,7 @@ public interface RuleConditionJpaRepository extends JpaRepository<RuleCondition,
 
     List<RuleCondition> findByRule_Id(Long ruleId);
 
-    List<RuleCondition> findByRule_IdIn(List<Long> ruleIds);
+    List<RuleCondition> findByRule_IdInOrderByIdAsc(List<Long> ruleIds);
 
     void deleteByRule_Id(Long ruleId);
 }

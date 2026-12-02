@@ -57,7 +57,7 @@ public class RulesService {
         }
 
         List<Long> ruleIds = rules.stream().map(rule -> rule.getId()).toList();
-        List<RuleCondition> conditions = ruleConditionRepository.findByRule_IdIn(ruleIds);
+        List<RuleCondition> conditions = ruleConditionRepository.findByRule_IdInOrderByIdAsc(ruleIds);
         Map<Long, List<RuleCondition>> conditionsByRule = conditions.stream().collect(Collectors.groupingBy(condition -> condition.getRule().getId()));
 
         return rules.stream().map(rule -> RuleResponseDto.from(rule, conditionsByRule.getOrDefault(rule.getId(), List.of()))).toList();
