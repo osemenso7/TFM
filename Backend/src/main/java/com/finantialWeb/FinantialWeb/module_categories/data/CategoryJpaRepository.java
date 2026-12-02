@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 
-public interface CategoriesJpaRepository extends JpaRepository<Category, Long>, JpaSpecificationExecutor<Category> {
+public interface CategoryJpaRepository extends JpaRepository<Category, Long>, JpaSpecificationExecutor<Category> {
 
     List<Category> findByIsGlobalTrueOrUser_Id(Long userId);
 

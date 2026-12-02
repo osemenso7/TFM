@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.InvalidImportException;
+import com.finantialWeb.FinantialWeb.module_rules.utils.exceptions.InvalidRuleException;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.InvalidCredentialsException;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.InvalidPasswordException;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.UserAlreadyExistsException;
@@ -106,6 +107,13 @@ public class GlobalExceptionHandler {
 
         @ExceptionHandler(InvalidCategoryException.class)
         public ResponseEntity<Map<String, String>> handleInvalidCategory(InvalidCategoryException ex) {
+                return ResponseEntity
+                        .status(HttpStatus.BAD_REQUEST)
+                        .body(Map.of(MESSAGE, ex.getMessage()));
+        }
+
+        @ExceptionHandler(InvalidRuleException.class)
+        public ResponseEntity<Map<String, String>> handleInvalidRule(InvalidRuleException ex) {
                 return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)
                         .body(Map.of(MESSAGE, ex.getMessage()));

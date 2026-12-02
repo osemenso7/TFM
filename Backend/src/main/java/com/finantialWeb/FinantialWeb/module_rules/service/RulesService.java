@@ -1,0 +1,203 @@
+package com.finantialWeb.FinantialWeb.module_rules.service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.finantialWeb.FinantialWeb.module_categories.data.CategoryJpaRepository;
+import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
+import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
+import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
+import com.finantialWeb.FinantialWeb.module_rules.controller.model.RuleConditionRequestDto;
+import com.finantialWeb.FinantialWeb.module_rules.controller.model.RuleOrderRequestDto;
+import com.finantialWeb.FinantialWeb.module_rules.controller.model.RuleRequestDto;
+import com.finantialWeb.FinantialWeb.module_rules.controller.model.RuleResponseDto;
+import com.finantialWeb.FinantialWeb.module_rules.data.RuleConditionJpaRepository;
+import com.finantialWeb.FinantialWeb.module_rules.data.RuleJpaRepository;
+import com.finantialWeb.FinantialWeb.module_rules.data.model.Rule;
+import com.finantialWeb.FinantialWeb.module_rules.data.model.RuleCondition;
+import com.finantialWeb.FinantialWeb.module_rules.utils.exceptions.ExceptionsRules;
+import com.finantialWeb.FinantialWeb.module_rules.utils.exceptions.InvalidRuleException;
+import com.finantialWeb.FinantialWeb.module_users.data.model.User;
+import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
+import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
+import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.UserNotFoundException;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class RulesService {
+
+    private final UsersService usersService;
+    private final RuleJpaRepository ruleRepository;
+    private final RuleConditionJpaRepository ruleConditionRepository;
+    private final CategoryJpaRepository categoryRepository;
+
+    @Transactional(readOnly = true)
+    public List<RuleResponseDto> getAllRules() {
+        User user = getAuthenticatedUser();
+
+        List<Rule> rules = ruleRepository.findByUser_IdOrderByPriorityAscIdAsc(user.getId());
+
+        if (rules.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> ruleIds = rules.stream().map(rule -> rule.getId()).toList();
+        List<RuleCondition> conditions = ruleConditionRepository.findByRule_IdIn(ruleIds);
+        Map<Long, List<RuleCondition>> conditionsByRule = conditions.stream().collect(Collectors.groupingBy(condition -> condition.getRule().getId()));
+
+        return rules.stream().map(rule -> RuleResponseDto.from(rule, conditionsByRule.getOrDefault(rule.getId(), List.of()))).toList();
+    }
+
+    @Transactional
+    public void createRule(RuleRequestDto ruleRequestDto) {
+        User user = getAuthenticatedUser();
+
+        Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(ruleRequestDto.getCategoryId(), ruleRequestDto.getCategoryId(), user.getId())
+                                                .orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+
+        validateConditions(ruleRequestDto.getConditions());
+
+        Integer priority = ruleRepository.findFirstByUser_IdOrderByPriorityDescIdDesc(user.getId())
+                                            .map(rule -> rule.getPriority() + 1)
+                                            .orElse(0);
+
+        Rule rule = Rule.builder()
+                        .user(user)
+                        .category(category)
+                        .matchType(ruleRequestDto.getMatchType())
+                        .priority(priority)
+                        .enabled(ruleRequestDto.getEnabled())
+                        .build();
+
+        Rule savedRule = ruleRepository.save(rule);
+        List<RuleCondition> conditions = createConditions(savedRule, ruleRequestDto.getConditions());
+        ruleConditionRepository.saveAll(conditions);
+    }
+
+    private List<RuleCondition> createConditions(Rule rule, List<RuleConditionRequestDto> conditions) {
+        return conditions.stream().map(condition -> RuleCondition.builder()
+                                                                    .rule(rule)
+                                                                    .field(condition.getField())
+                                                                    .operator(condition.getOperator())
+                                                                    .value(condition.getValue().trim())
+                                                                    .build()
+                                        )
+                                        .toList();
+    }
+
+    @Transactional
+    public void updateRule(Long ruleId, RuleRequestDto ruleRequestDto) {
+        User user = getAuthenticatedUser();
+
+        Rule rule = ruleRepository.findByIdAndUser_Id(ruleId, user.getId()).orElseThrow(() -> new InvalidRuleException(ExceptionsRules.RULE_NOT_FOUND));
+        Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(ruleRequestDto.getCategoryId(), ruleRequestDto.getCategoryId(), user.getId())
+                                                .orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+
+        validateConditions(ruleRequestDto.getConditions());
+
+        rule.setCategory(category);
+        rule.setMatchType(ruleRequestDto.getMatchType());
+        rule.setEnabled(ruleRequestDto.getEnabled());
+
+        ruleConditionRepository.deleteByRule_Id(ruleId);
+        List<RuleCondition> conditions = createConditions(rule, ruleRequestDto.getConditions());
+        ruleConditionRepository.saveAll(conditions);
+    }
+
+    @Transactional
+    public void deleteRule(Long ruleId) {
+        User user = getAuthenticatedUser();
+        Rule rule = ruleRepository.findByIdAndUser_Id(ruleId, user.getId()).orElseThrow(() -> new InvalidRuleException(ExceptionsRules.RULE_NOT_FOUND));
+
+        ruleRepository.delete(rule);
+    }
+
+    @Transactional
+    public void reorderRules(RuleOrderRequestDto ruleOrderRequestDto) {
+        User user = getAuthenticatedUser();
+        List<Rule> rules = ruleRepository.findByUser_IdOrderByPriorityAscIdAsc(user.getId());
+        List<Long> ruleIds = ruleOrderRequestDto.getRuleIds();
+
+        Map<Long, Rule> rulesById = rules.stream().collect(Collectors.toMap(rule -> rule.getId(), rule -> rule));
+        Set<Long> requestedIds = new HashSet<>(ruleIds);
+
+        if (requestedIds.size() != ruleIds.size() || !requestedIds.equals(rulesById.keySet())) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_RULE_ORDER);
+        }
+
+        for (int i = 0; i < ruleIds.size(); i++) {
+            Rule rule = rulesById.get(ruleIds.get(i));
+            rule.setPriority(i);
+        }
+    }
+
+    private void validateConditions(List<RuleConditionRequestDto> conditions) {
+        if (conditions == null || conditions.isEmpty()) {
+            throw new InvalidRuleException(ExceptionsRules.CONDITIONS_REQUIRED);
+        }
+
+        for (RuleConditionRequestDto condition : conditions) {
+            if (condition == null
+                    || condition.getField() == null
+                    || condition.getOperator() == null
+                    || condition.getValue() == null
+                    || condition.getValue().isBlank()) {
+                throw new InvalidRuleException(ExceptionsRules.INVALID_CONDITION);
+            }
+
+            if (!condition.getField().isValidOperator(condition.getOperator())) {
+                throw new InvalidRuleException(ExceptionsRules.INVALID_OPERATOR);
+            }
+
+            switch (condition.getField()) {
+                case CONCEPT -> { 
+                    // No additional validation required 
+                }
+                case AMOUNT -> validateAmountCondition(condition);
+                case DATE -> validateDateCondition(condition);
+            }
+        }
+    }
+
+    private void validateAmountCondition(RuleConditionRequestDto condition) {
+        try {
+            BigDecimal amount = new BigDecimal(condition.getValue().trim());
+
+            if (amount.scale() > 2) {
+                throw new InvalidRuleException(ExceptionsRules.INVALID_AMOUNT);
+            }
+        } catch (NumberFormatException e) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_AMOUNT);
+        }
+    }
+
+    private void validateDateCondition(RuleConditionRequestDto condition) {
+        try {
+            LocalDate.parse(condition.getValue().trim());
+        } catch (DateTimeParseException e) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_DATE);
+        }
+    }
+
+    private User getAuthenticatedUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+
+        return usersService.findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
+    }
+}

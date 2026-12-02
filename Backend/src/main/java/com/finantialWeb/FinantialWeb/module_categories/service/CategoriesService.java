@@ -10,8 +10,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.finantialWeb.FinantialWeb.module_categories.controller.model.CategoryDto;
-import com.finantialWeb.FinantialWeb.module_categories.data.CategoriesJpaRepository;
-import com.finantialWeb.FinantialWeb.module_categories.data.UserCategoriesJpaRepository;
+import com.finantialWeb.FinantialWeb.module_categories.data.CategoryJpaRepository;
+import com.finantialWeb.FinantialWeb.module_categories.data.UserCategoryJpaRepository;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.UserCategory;
 import com.finantialWeb.FinantialWeb.module_categories.utils.Consts;
@@ -34,14 +34,14 @@ import lombok.extern.slf4j.Slf4j;
 public class CategoriesService {
 
     private final UsersService usersService;
-    private final CategoriesJpaRepository categoriesRepository;
-    private final UserCategoriesJpaRepository userCategoriesRepository;
+    private final CategoryJpaRepository categoryRepository;
+    private final UserCategoryJpaRepository usercategoryRepository;
     private final TransactionJpaRepository transactionRepository;
 
     public List<CategoryDto> getAllCategories() {
         User user = getAuthenticatedUser();
 
-        return categoriesRepository.findByIsGlobalTrueOrUser_Id(user.getId())
+        return categoryRepository.findByIsGlobalTrueOrUser_Id(user.getId())
                                         .stream()
                                         .map(CategoryDto::from)
                                         .toList();
@@ -50,7 +50,7 @@ public class CategoriesService {
     public List<Long> getSelectedCategories() {
         Long userId = getAuthenticatedUser().getId();
 
-        return userCategoriesRepository.findById_UserId(userId)
+        return usercategoryRepository.findById_UserId(userId)
                                             .stream()
                                             .map(userCategory -> userCategory.getId().getCategoryId())
                                             .toList();
@@ -60,10 +60,10 @@ public class CategoriesService {
     @Transactional 
     public void saveSelectedCategories(List<Long> categoryIds) {
         Long userId = getAuthenticatedUser().getId();
-        List<UserCategory> previousCategories = userCategoriesRepository.findById_UserId(userId);
+        List<UserCategory> previousCategories = usercategoryRepository.findById_UserId(userId);
 
         if (categoryIds == null) {
-            userCategoriesRepository.deleteAll(previousCategories);
+            usercategoryRepository.deleteAll(previousCategories);
             return;
         }
 
@@ -72,7 +72,7 @@ public class CategoriesService {
         }
 
         Set<Long> selectedCategoriesIds = new HashSet<>(categoryIds);
-        Set<Long> availableCategoryIds = categoriesRepository.findByIsGlobalTrueOrUser_Id(userId)
+        Set<Long> availableCategoryIds = categoryRepository.findByIsGlobalTrueOrUser_Id(userId)
                                                                 .stream()
                                                                 .map(category -> category.getId())
                                                                 .collect(Collectors.toSet());
@@ -94,8 +94,8 @@ public class CategoriesService {
                                                             .map(categoryId -> UserCategory.createUserCategory(userId, categoryId))
                                                             .toList();
 
-        userCategoriesRepository.deleteAll(categoriesToDelete);
-        userCategoriesRepository.saveAll(categoriesToAdd);
+        usercategoryRepository.deleteAll(categoriesToDelete);
+        usercategoryRepository.saveAll(categoriesToAdd);
     }
 
     @Transactional
@@ -108,7 +108,7 @@ public class CategoriesService {
 
         name = name.trim();
 
-        if (categoriesRepository.existsByNameAndIsGlobalTrueOrNameAndUser_Id(name, name, user.getId())) {
+        if (categoryRepository.existsByNameAndIsGlobalTrueOrNameAndUser_Id(name, name, user.getId())) {
             throw new InvalidCategoryException(ExceptionsCategories.CATEGORY_ALREADY_EXISTS);
         }
 
@@ -117,7 +117,7 @@ public class CategoriesService {
         category.setGlobal(false);
         category.setUser(user);
 
-        Category categoryCreated = categoriesRepository.save(category);
+        Category categoryCreated = categoryRepository.save(category);
 
         return CategoryDto.from(categoryCreated);
     }
@@ -126,13 +126,13 @@ public class CategoriesService {
     public void deleteCategory(Long categoryId) {
         User user = getAuthenticatedUser();
 
-        Category category = categoriesRepository.findByIdAndUser_IdAndIsGlobalFalse(categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
-        Category uncategorized = categoriesRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+        Category category = categoryRepository.findByIdAndUser_IdAndIsGlobalFalse(categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+        Category uncategorized = categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
 
         List<Transaction> transactions = transactionRepository.findByCategory_Id(categoryId);
         transactions.forEach(transaction -> transaction.setCategory(uncategorized));
 
-        categoriesRepository.delete(category);
+        categoryRepository.delete(category);
     }
 
     private User getAuthenticatedUser() {

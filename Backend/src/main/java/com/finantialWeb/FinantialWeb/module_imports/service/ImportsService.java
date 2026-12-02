@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.finantialWeb.FinantialWeb.module_categories.data.CategoriesJpaRepository;
+import com.finantialWeb.FinantialWeb.module_categories.data.CategoryJpaRepository;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
@@ -52,7 +52,7 @@ public class ImportsService {
     private final UsersService usersService;
     private final ImportJpaRepository importRepository;
     private final TransactionJpaRepository transactionRepository;
-    private final CategoriesJpaRepository categoriesRepository;
+    private final CategoryJpaRepository categoryRepository;
 
     @Transactional(readOnly = true)
     public ImportResponseDto getLatestImport() {
@@ -87,7 +87,7 @@ public class ImportsService {
             )
         {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            Category uncategorized = categoriesRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
+            Category uncategorized = categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
 
             for (CSVRecord csvRecord : parser) {
 
@@ -184,7 +184,7 @@ public class ImportsService {
     public void updateTransactionCategory(Long transactionId, Long categoryId) {
         User user = getAuthenticatedUser();
         Transaction transaction = transactionRepository.findByIdAndImportFile_User_Id(transactionId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.TRANSACTION_NOT_FOUND));
-        Category category = categoriesRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(categoryId, categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+        Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(categoryId, categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
 
         transaction.setCategory(category);
     }

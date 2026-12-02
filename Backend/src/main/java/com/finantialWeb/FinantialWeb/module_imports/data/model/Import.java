@@ -26,8 +26,8 @@ public class Import {
     @Column(name = Consts.BANK, nullable = false)
     private String bank;
 
-    @JoinColumn(name = Consts.USERID, nullable = false)
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = Consts.USERID, nullable = false)
     private User user;
 
     @Column(name = Consts.IMPORTEDAT, nullable = false)
