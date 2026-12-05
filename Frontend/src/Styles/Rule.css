@@ -81,6 +81,7 @@
 
 .actions__checkbox {
     accent-color: green;
+    margin-inline: 0.1rem;
 }
 
 .actions__btn:disabled {
