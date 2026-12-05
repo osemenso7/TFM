@@ -16,7 +16,8 @@
 .workspace__content {
     display: flex;
     align-items: flex-start;
-    justify-content: space-evenly;
+    justify-content: safe center;
     min-width: 0;
-    gap: clamp(1rem, 5vw, 6rem);
+    gap: clamp(0.5rem, 4vw, 10rem);
+    margin-top: clamp(1rem, 5vw, 8rem);
 }
