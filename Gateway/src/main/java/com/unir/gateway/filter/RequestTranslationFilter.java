@@ -77,7 +77,7 @@ public class RequestTranslationFilter implements GlobalFilter {
         }
 
         return DataBufferUtils.join(exchange.getRequest().getBody(), MAX_REQUEST_SIZE)
-                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Empty request body")))
+                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "El cuerpo de la petición está vacío")))
                 .flatMap(dataBuffer -> {
                     GatewayRequest request;
 

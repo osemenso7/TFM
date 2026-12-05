@@ -38,7 +38,7 @@ const Login = () => {
                 <h2 className="pannel__title">Iniciar sesión</h2>
 
                 <label htmlFor="user" className="pannel__label">Usuario</label>
-                <input type="text" id="user" name="login" placeholder="Correo Electrónico o Username" className="pannel__input" required/>
+                <input type="text" id="user" name="login" placeholder="Correo Electrónico o Nombre de Usuario" className="pannel__input" required/>
 
                 <label htmlFor="password" className="pannel__label">Contraseña</label>
                 <input type="password" id="password" name="password" placeholder="Contraseña" className="pannel__input" required/>

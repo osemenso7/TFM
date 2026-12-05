@@ -26,6 +26,7 @@ import com.finantialWeb.FinantialWeb.module_rules.data.RuleConditionJpaRepositor
 import com.finantialWeb.FinantialWeb.module_rules.data.RuleJpaRepository;
 import com.finantialWeb.FinantialWeb.module_rules.data.model.Rule;
 import com.finantialWeb.FinantialWeb.module_rules.data.model.RuleCondition;
+import com.finantialWeb.FinantialWeb.module_rules.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_rules.utils.exceptions.ExceptionsRules;
 import com.finantialWeb.FinantialWeb.module_rules.utils.exceptions.InvalidRuleException;
 import com.finantialWeb.FinantialWeb.module_users.data.model.User;
@@ -64,8 +65,12 @@ public class RulesService {
     }
 
     @Transactional
-    public void createRule(RuleRequestDto ruleRequestDto) {
+    public RuleResponseDto createRule(RuleRequestDto ruleRequestDto) {
         User user = getAuthenticatedUser();
+
+        if (ruleRepository.countByUser_Id(user.getId()) >= Consts.MAX_RULES) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_RULE);
+        }
 
         Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(ruleRequestDto.getCategoryId(), ruleRequestDto.getCategoryId(), user.getId())
                                                 .orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
@@ -86,7 +91,9 @@ public class RulesService {
 
         Rule savedRule = ruleRepository.save(rule);
         List<RuleCondition> conditions = createConditions(savedRule, ruleRequestDto.getConditions());
-        ruleConditionRepository.saveAll(conditions);
+        List<RuleCondition> savedConditions = ruleConditionRepository.saveAll(conditions);
+
+        return RuleResponseDto.from(savedRule, savedConditions);
     }
 
     private List<RuleCondition> createConditions(Rule rule, List<RuleConditionRequestDto> conditions) {
@@ -146,6 +153,21 @@ public class RulesService {
         }
     }
 
+    @Transactional
+    public void saveEnabledRules(List<Long> ruleIds) {
+        User user = getAuthenticatedUser();
+        List<Rule> rules = ruleRepository.findByUser_IdOrderByPriorityAscIdAsc(user.getId());
+
+        Set<Long> enabledRuleIds = new HashSet<>(ruleIds);
+        Set<Long> availableRuleIds = rules.stream().map(rule -> rule.getId()).collect(Collectors.toSet());
+
+        if (!availableRuleIds.containsAll(enabledRuleIds)) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_RULE);
+        }
+
+        rules.forEach(rule -> rule.setEnabled(enabledRuleIds.contains(rule.getId())));
+    }
+
     private void validateConditions(List<RuleConditionRequestDto> conditions) {
         if (conditions == null || conditions.isEmpty()) {
             throw new InvalidRuleException(ExceptionsRules.CONDITIONS_REQUIRED);
@@ -178,7 +200,7 @@ public class RulesService {
         try {
             BigDecimal amount = new BigDecimal(condition.getValue().trim());
 
-            if (amount.scale() > 2) {
+            if (amount.stripTrailingZeros().scale() > 2) {
                 throw new InvalidRuleException(ExceptionsRules.INVALID_AMOUNT);
             }
         } catch (NumberFormatException e) {

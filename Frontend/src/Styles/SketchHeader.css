@@ -1,12 +1,14 @@
 .workspace__header {
     display: flex;
+    justify-content: space-between;
     gap: clamp(1rem, 5vw, 6rem);
+    width: 100%;
 }
 
 .header__searchBar {
     height: 2rem;
-    width: 70%;
-    min-width: max-content;
+    width: 100%;
+    min-width: 22rem;
     border-radius: 8px;
     border: none;
     box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.1);

@@ -13,7 +13,6 @@ import com.finantialWeb.FinantialWeb.module_users.controller.model.UpdateUserDto
 import com.finantialWeb.FinantialWeb.module_users.controller.model.UserDto;
 import com.finantialWeb.FinantialWeb.module_users.data.UserJpaRepository;
 import com.finantialWeb.FinantialWeb.module_users.data.model.User;
-import com.finantialWeb.FinantialWeb.module_users.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.*;
 
 import lombok.RequiredArgsConstructor;
@@ -57,7 +56,7 @@ public class UsersService {
         }
 
         if (!isPasswordLengthValid(registerDto.getPassword())) {
-            throw new InvalidPasswordException(Consts.INVALID_PASSWORD);
+            throw new InvalidPasswordException(ExceptionsUsers.INVALID_PASSWORD);
         }
 
         User user = User.builder()
@@ -108,19 +107,19 @@ public class UsersService {
         User user = findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
 
         if (!isPasswordLengthValid(changePwdDto.getCurrentPassword()) || !isPasswordLengthValid(changePwdDto.getNewPassword())) {
-            throw new InvalidPasswordException(Consts.INVALID_PASSWORD);
+            throw new InvalidPasswordException(ExceptionsUsers.INVALID_PASSWORD);
         }
 
         if (!passwordEncoder.matches(changePwdDto.getCurrentPassword(), user.getPassword())) {
-            throw new InvalidPasswordException(Consts.INVALID_PASSWORD);
+            throw new InvalidPasswordException(ExceptionsUsers.INVALID_PASSWORD);
         }
 
         if (!changePwdDto.getNewPassword().equals(changePwdDto.getConfirmationPassword())) {
-            throw new InvalidPasswordException(Consts.PASSWORDS_DO_NOT_MATCH);
+            throw new InvalidPasswordException(ExceptionsUsers.PASSWORDS_DO_NOT_MATCH);
         }
 
         if (passwordEncoder.matches(changePwdDto.getNewPassword(), user.getPassword())) {
-            throw new InvalidPasswordException(Consts.INVALID_PASSWORD);
+            throw new InvalidPasswordException(ExceptionsUsers.INVALID_PASSWORD);
         }
 
         user.setPassword(passwordEncoder.encode(changePwdDto.getNewPassword()));

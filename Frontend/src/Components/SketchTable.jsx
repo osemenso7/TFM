@@ -32,7 +32,7 @@ const SketchTable = ({
             <table className="table_sketchTable">
                 <thead>
                     <tr>
-                        <th>Categories</th>
+                        <th>Categorías</th>
                         {importData && <th>{importData.filename}</th>}
                     </tr>
                 </thead>
@@ -46,7 +46,7 @@ const SketchTable = ({
                                     <td>
                                         {hasTransactions(category.id) ? (
                                             <button type="button" className="categoryRow__btnToggle" onClick={() => handleToggleCategory(category.id)} aria-expanded={isCategoryExpanded(category.id)}>
-                                                <i className="bi bi-chevron-right dataToggle__arrow" aria-hidden="true"/>
+                                                <i className="bi bi-chevron-right btnToggle__arrow"/>
                                                 {category.name}
                                             </button>
                                         ) : (

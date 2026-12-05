@@ -2,7 +2,6 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    flex: 1;
     margin-top: clamp(1rem, 7vw, 8rem);
     margin-left: clamp(1rem, 7vw, 8rem);
 }
@@ -46,17 +45,21 @@
 }
 
 .categoryRow__btnToggle:hover {
-    color: rgb(81, 177, 86);
+    -webkit-text-stroke: 0.5px;
 }
 
 .categoryRow__btnToggle:active {
-    color: rgb(102, 224, 108);
+    -webkit-text-stroke: 0;
 }
 
-.dataToggle__arrow {
+.btnToggle__arrow {
     font-size: 0.7rem;
     -webkit-text-stroke: 0.5px;
     transition: transform 0.2s ease;
+}
+
+.btnToggle__arrow:hover {
+    -webkit-text-stroke: 1px;
 }
 
 .categoryRow__btnToggle[aria-expanded="true"] .dataToggle__arrow {

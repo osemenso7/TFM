@@ -7,7 +7,16 @@
 .sketch__workspace {
     display: flex;
     flex-direction: column;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     margin: clamp(0.5rem, 2vw, 1.5rem);
     overflow-x: auto;
+}
+
+.workspace__content {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-evenly;
+    min-width: 0;
+    gap: clamp(1rem, 5vw, 6rem);
 }

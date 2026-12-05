@@ -5,25 +5,31 @@ import useCategories from '../Hooks/UseCategories';
 import useCategoriesMarked from '../Hooks/UseCategoriesMarked';
 import useImport from '../Hooks/UseImport';
 import useSave from '../Hooks/UseSave';
+import useRules from '../Hooks/UseRules';
+import useRulesMarked from '../Hooks/UseRulesMarked';
 
 import CategoriesPanel from '../Components/CategoriesPanel';
 import SketchHeader from '../Components/SketchHeader';
 import SketchTable from '../Components/SketchTable';
+import RulesPanel from '../Components/RulesPanel';
 
 import '../Styles/Sketch.css';
 
 const Sketch = () => {
 
+    const { token } = useAuth();
+
     const [processing, setProcessing] = useState(false);
     const [error, setError] = useState('');
 
-    const { token } = useAuth();
-
-    const { categories, globalCategories, userCategories, savedCategories, creatingCategory, handleToggleCreateCategory, handleCreateCategory, handleDeleteCategory } = useCategories(token, setProcessing, setError);
+    const { categories, globalCategories, userCategories, savedCategories, handleCreateCategory, handleDeleteCategory } = useCategories(token, setProcessing, setError);
     const { categoriesMarked, handleCategoriesSelected } = useCategoriesMarked(savedCategories);
 
+    const { rules, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules } = useRules(token, setProcessing, setError);
+    const { rulesMarked, handleRulesSelected } = useRulesMarked(rules);
+
     const { fileInputRef, importData, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory } = useImport(token, setProcessing, setError);
-    const { handleSave } = useSave(token, categoriesMarked, setProcessing, setError);
+    const { handleSave } = useSave(token, categoriesMarked, rulesMarked, setProcessing, setError);
 
     const handleExport = () => {
         // Aquí puedes implementar la lógica para exportar los datos de las categorías seleccionadas
@@ -37,9 +43,7 @@ const Sketch = () => {
                 globalCategories={globalCategories}
                 userCategories={userCategories}
                 categoriesMarked={categoriesMarked}
-                creatingCategory={creatingCategory}
                 handleCategoriesSelected={handleCategoriesSelected}
-                handleToggleCreateCategory={handleToggleCreateCategory}
                 handleCreateCategory={handleCreateCategory}
                 handleDeleteCategory={handleDeleteCategory}
                 handleRefreshImport={handleRefreshImport}
@@ -55,14 +59,28 @@ const Sketch = () => {
                     handleExport={handleExport}
                 />
 
-                <SketchTable
-                    processing={processing}
-                    categories={categories}
-                    categoriesMarked={categoriesMarked}
-                    importData={importData}
-                    error={error}
-                    handleUpdateTransactionCategory={handleUpdateTransactionCategory}
-                />
+                <div className="workspace__content">
+                    <SketchTable
+                        processing={processing}
+                        categories={categories}
+                        categoriesMarked={categoriesMarked}
+                        importData={importData}
+                        error={error}
+                        handleUpdateTransactionCategory={handleUpdateTransactionCategory}
+                    />
+                    
+                    <RulesPanel
+                        processing={processing}
+                        rules={rules}
+                        rulesMarked={rulesMarked}
+                        categories={categories}
+                        handleRulesSelected={handleRulesSelected}
+                        handleCreateRule={handleCreateRule}
+                        handleUpdateRule={handleUpdateRule}
+                        handleDeleteRule={handleDeleteRule}
+                        handleReorderRules={handleReorderRules}
+                    />
+                </div>
             </div>
         </div>
     );

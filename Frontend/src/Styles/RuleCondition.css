@@ -1,0 +1,60 @@
+.ruleCondition {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    background-color: rgb(242, 249, 239);
+    border: 1px solid rgb(180, 200, 175);
+    border-radius: 8px;
+}
+
+.ruleCondition__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ruleCondition__header span {
+    font-weight: 500;
+}
+
+.ruleCondition__deleteBtn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.ruleCondition__selectors {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+    gap: 0.75rem;
+}
+
+.ruleCondition .selectors__field,
+.ruleCondition .selectors__operator,
+.ruleCondition .selectors__value {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.ruleCondition select,
+.ruleCondition input {
+    width: 100%;
+    padding: 0.25rem;
+    background-color: white;
+    border: 1px solid rgb(180, 200, 175);
+    border-radius: 6px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.ruleCondition select {
+    cursor: pointer;
+}

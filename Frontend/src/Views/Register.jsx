@@ -63,7 +63,7 @@ const Register = () => {
                 <label htmlFor="password" className="pannel__label">Contraseña</label>
                 <input type="password" id="password" name="password" placeholder="Contraseña" className="pannel__input" required/>
 
-                <label htmlFor="birthday" className="pannel__label">Fecha de nacimientp</label>
+                <label htmlFor="birthday" className="pannel__label">Fecha de nacimiento</label>
                 <input type="date" id="birthday" name="birthday" className="pannel__input" required/>
 
                 {error && <span className='pannel__error'>{error}</span>}

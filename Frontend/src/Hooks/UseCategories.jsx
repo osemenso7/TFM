@@ -3,7 +3,6 @@ import { requestCategories, requestSavedCategories, requestCreateCategory, reque
 
 const useCategories = (token, setProcessing, setError) => {
     const [categories, setCategories] = useState([]);
-    const [creatingCategory, setCreatingCategory] = useState(false);
     const [savedCategories, setSavedCategories] = useState(null);
 
     useEffect(() => {
@@ -29,7 +28,8 @@ const useCategories = (token, setProcessing, setError) => {
         setError('');
         setProcessing(true);
 
-        const formData = new FormData(event.currentTarget);
+        const form = event.currentTarget;
+        const formData = new FormData(form);
         const categoryName = formData.get('categoryName');
 
         try {
@@ -42,7 +42,7 @@ const useCategories = (token, setProcessing, setError) => {
                 category
             ]);
 
-            setCreatingCategory(false);
+            form.reset();
         } catch (error) {
             setError(error.message);
         } finally {
@@ -73,10 +73,6 @@ const useCategories = (token, setProcessing, setError) => {
         }
     };
 
-    const handleToggleCreateCategory = () => {
-        setCreatingCategory((current) => !current);
-    };
-
     const globalCategories = categories.filter((category) => category.isGlobal);
     const userCategories = categories.filter((category) => !category.isGlobal);
 
@@ -85,8 +81,6 @@ const useCategories = (token, setProcessing, setError) => {
         globalCategories,
         userCategories,
         savedCategories,
-        creatingCategory,
-        handleToggleCreateCategory,
         handleCreateCategory,
         handleDeleteCategory
     };

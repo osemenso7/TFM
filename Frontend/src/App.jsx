@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider} from './Context/AuthContext';
 import { ImportProvider } from './Context/ImportContext';
 import { CategoriesProvider } from './Context/CategoriesContext';
+import { RulesProvider } from './Context/RulesContext';
 import useAuth from './Hooks/UseAuth';
 
 import Header from './Components/Header.jsx';
@@ -59,7 +60,9 @@ function SessionProviders() {
     return (
         <CategoriesProvider key={isAuthenticated}>
             <ImportProvider>
-                <AppContent isAuthenticated={isAuthenticated}/>
+                <RulesProvider>
+                    <AppContent isAuthenticated={isAuthenticated}/>
+                </RulesProvider>
             </ImportProvider>
         </CategoriesProvider>
     );

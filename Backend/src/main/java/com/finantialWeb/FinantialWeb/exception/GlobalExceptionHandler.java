@@ -30,27 +30,27 @@ public class GlobalExceptionHandler {
         public ResponseEntity<Map<String, String>> handleGenericException(Exception ex) {
                 return ResponseEntity
                         .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body(Map.of(MESSAGE, "Internal server error"));
+                        .body(Map.of(MESSAGE, "Error interno del servidor"));
         }
 
         @ExceptionHandler(MaxUploadSizeExceededException.class)
         public ResponseEntity<Map<String, String>> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex) {
                 return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
-                        .body(Map.of(MESSAGE, "File size exceeds the allowed limit"));
+                        .body(Map.of(MESSAGE, "El tamaño del archivo supera el límite permitido"));
         }
 
         @ExceptionHandler(HttpMessageNotReadableException.class)
         public ResponseEntity<Map<String, String>> handleInvalidRequest(HttpMessageNotReadableException ex) {
                 return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)
-                        .body(Map.of(MESSAGE, "Invalid request body"));
+                        .body(Map.of(MESSAGE, "Cuerpo de la petición no válido"));
         }
 
         @ExceptionHandler(MethodArgumentTypeMismatchException.class)
         public ResponseEntity<Map<String, String>> handleInvalidParameter(MethodArgumentTypeMismatchException ex) {
                 return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)
-                        .body(Map.of(MESSAGE, "Invalid request parameter"));
+                        .body(Map.of(MESSAGE, "Parámetro de la petición no válido"));
         }
 
         @ExceptionHandler(UserAlreadyExistsException.class)

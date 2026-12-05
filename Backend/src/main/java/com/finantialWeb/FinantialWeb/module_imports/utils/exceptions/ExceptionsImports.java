@@ -7,9 +7,9 @@ public class ExceptionsImports {
     }
 
     //Constants for db entity fields
-    public static final String INVALID_FILE = "Invalid file";
-    public static final String EMPTY_FILE = "Empty file";
-    public static final String INVALID_HEADERS = "Invalid headers";
-    public static final String INVALID_VALUE = "Invalid value";
-    public static final String TRANSACTION_NOT_FOUND = "Transaction not found";
+    public static final String INVALID_FILE = "Archivo no válido";
+    public static final String EMPTY_FILE = "El archivo está vacío";
+    public static final String INVALID_HEADERS = "Cabeceras del archivo no válidas";
+    public static final String INVALID_VALUE = "Valor no válido";
+    public static final String TRANSACTION_NOT_FOUND = "Transacción no encontrada";
 }

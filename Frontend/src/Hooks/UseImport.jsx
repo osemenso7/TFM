@@ -55,7 +55,7 @@ const useImport = (token, setProcessing, setError) => {
             setImportData(data);
             setExpandedCategories([]);
         } catch (error) {
-            setError(error.message || 'Invalid file');
+            setError(error.message || 'Archivo no válido');
         } finally {
             setProcessing(false);
             event.target.value = '';

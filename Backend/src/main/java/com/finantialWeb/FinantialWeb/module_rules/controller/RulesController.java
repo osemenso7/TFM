@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
+import com.finantialWeb.FinantialWeb.module_rules.controller.model.RuleEnabledRequestDto;
 import com.finantialWeb.FinantialWeb.module_rules.controller.model.RuleOrderRequestDto;
 import com.finantialWeb.FinantialWeb.module_rules.controller.model.RuleRequestDto;
 import com.finantialWeb.FinantialWeb.module_rules.controller.model.RuleResponseDto;
@@ -62,7 +63,7 @@ public class RulesController {
         @ApiResponse(
             responseCode = "201",
             description = "Rule created successfully",
-            content = @Content
+            content = @Content(schema = @Schema(implementation = RuleResponseDto.class))
         ),
         @ApiResponse(
             responseCode = "400",
@@ -72,10 +73,8 @@ public class RulesController {
         @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PostMapping
-    public ResponseEntity<Void> createRule(@Valid @RequestBody RuleRequestDto ruleRequestDto) {
-        rulesService.createRule(ruleRequestDto);
-
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    public ResponseEntity<RuleResponseDto> createRule(@Valid @RequestBody RuleRequestDto ruleRequestDto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(rulesService.createRule(ruleRequestDto));
     }
 
     @Operation(
@@ -143,6 +142,28 @@ public class RulesController {
     @PutMapping("/order")
     public ResponseEntity<Void> reorderRules(@Valid @RequestBody RuleOrderRequestDto ruleOrderRequestDto) {
         rulesService.reorderRules(ruleOrderRequestDto);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+        operationId = "saveEnabledRules",
+        description = "Guardar las reglas habilitadas",
+        summary = "Actualiza el estado de habilitación de las reglas del usuario autenticado."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "204",
+            description = "Enabled rules saved successfully",
+            content = @Content
+        ),
+        @ApiResponse(responseCode = "400", description = ExceptionsRules.INVALID_RULE),
+        @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
+    @PutMapping("/enabled")
+    public ResponseEntity<Void> saveEnabledRules(@Valid @RequestBody RuleEnabledRequestDto ruleEnabledRequestDto) {
+        rulesService.saveEnabledRules(ruleEnabledRequestDto.getRuleIds());
 
         return ResponseEntity.noContent().build();
     }

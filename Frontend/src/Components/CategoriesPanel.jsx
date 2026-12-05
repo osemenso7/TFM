@@ -7,9 +7,7 @@ const CategoriesPanel = ({
     globalCategories,
     userCategories,
     categoriesMarked,
-    creatingCategory,
     handleCategoriesSelected,
-    handleToggleCreateCategory,
     handleCreateCategory,
     handleDeleteCategory,
     handleRefreshImport
@@ -17,7 +15,7 @@ const CategoriesPanel = ({
 
     return (
         <div className="sketch__categories">
-            <h2 className="categories__title">Categories</h2>
+            <h2 className="categories__title">Categorías</h2>
 
             <div className="categories__list">
                 {globalCategories.map(category => (
@@ -25,23 +23,15 @@ const CategoriesPanel = ({
                 ))}
             </div>
 
-            <div className="categories__header">
-                <h2 className="header__title">Custom</h2>
+            <h2 className="header__title">Personalizadas</h2>
 
-                <button type="button" className="header__addBtn" onClick={handleToggleCreateCategory} disabled={processing} aria-expanded={creatingCategory} >
-                    <i className={creatingCategory ? 'bi bi-dash' : 'bi bi-plus'}/>
+            <form className="categories__form" onSubmit={event => handleCreateCategory(event, handleCategoriesSelected)}>
+                <input type="text" className="form__categoryName" name="categoryName" placeholder="Nueva Categoría..." maxLength={255} required/>
+
+                <button type="submit" className="form__createBtn" disabled={processing}>
+                    <i className="bi bi-plus"/>
                 </button>
-            </div>
-
-            {creatingCategory && (
-                <form className="categories__form" onSubmit={event => handleCreateCategory(event, handleCategoriesSelected)}>
-                    <input type="text" className="form__categoryName" name="categoryName" placeholder="New Category..." maxLength={255} required/>
-
-                    <button type="submit" className="form__createBtn" disabled={processing}>
-                        <i className="bi bi-plus"/>
-                    </button>
-                </form>
-            )}
+            </form>
 
             <div className="categories__list">
                 {userCategories.map(category => (

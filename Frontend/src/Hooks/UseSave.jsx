@@ -1,6 +1,7 @@
 import { saveSelectedCategories } from '../Services/CategoriesService';
+import { saveEnabledRules } from '../Services/RulesService';
 
-const useSave = (token, categoriesMarked, setProcessing, setError) => {
+const useSave = (token, categoriesMarked, rulesMarked, setProcessing, setError) => {
 
     const handleSave = async () => {
         setError('');
@@ -8,10 +9,11 @@ const useSave = (token, categoriesMarked, setProcessing, setError) => {
 
         try {
             await handleSaveCategories();
+            await handleSaveRules();
 
             // Pending: Save Import para dashboard
         } catch (error) {
-            setError(error.message || 'Save error');
+            setError(error.message || 'Error al guardar los cambios');
         } finally {
             setProcessing(false);
         }
@@ -19,6 +21,10 @@ const useSave = (token, categoriesMarked, setProcessing, setError) => {
 
     const handleSaveCategories = async () => {
         await saveSelectedCategories(token, categoriesMarked);
+    };
+
+    const handleSaveRules = async () => {
+        await saveEnabledRules(token, rulesMarked);
     };
 
     return { handleSave };

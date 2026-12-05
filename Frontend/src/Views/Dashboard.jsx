@@ -8,7 +8,7 @@ const Dashboard = () => {
 
     return (
         <div className="dashboard">
-            <h1>Dashboard</h1>
+            <h1>Resumen</h1>
             <h1>{ user.username }</h1>
             <h1>{ token }</h1>
         </div>

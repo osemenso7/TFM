@@ -17,4 +17,6 @@ public interface RuleJpaRepository extends JpaRepository<Rule, Long>, JpaSpecifi
     List<Rule> findByUser_IdAndEnabledTrueOrderByPriorityAscIdAsc(Long userId);
 
     Optional<Rule> findFirstByUser_IdOrderByPriorityDescIdDesc(Long userId);
+
+    long countByUser_Id(Long userId);
 }

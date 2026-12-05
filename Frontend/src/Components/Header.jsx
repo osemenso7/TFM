@@ -34,8 +34,8 @@ const Header = () => {
                 </div>
                 <div className="nav_empty col-2"></div>
                 <div className="nav__buttons col-4">
-                    <NavButton className="buttons__dashboard" text="Dashboard" onClick={navigateToDashboard}/>
-                    <NavButton className="buttons__sketch" text="Sketch" onClick={navigateToSketch}/>
+                    <NavButton className="buttons__dashboard" text="Resumen" onClick={navigateToDashboard}/>
+                    <NavButton className="buttons__sketch" text="Área de trabajo" onClick={navigateToSketch}/>
                 </div>
                 <div className="nav_empty col-2"></div>
                 <div className="nav__account col-2">
