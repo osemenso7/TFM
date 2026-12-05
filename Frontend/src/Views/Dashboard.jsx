@@ -4,7 +4,7 @@ import '../Styles/Dashboard.css';
 
 const Dashboard = () => {
 
-    const { user, token } = useAuth();
+    const { user } = useAuth();
 
     return (
         <div className="dashboard">

@@ -85,7 +85,6 @@ const useRules = (token) => {
 
             handleRulesSelected(ruleId, false);
         } catch (error) {
-            console.log('Error al eliminar regla:', error.message);
             setErrorRules(error.message);
         } finally {
             setProcessingRules(false);
