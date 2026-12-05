@@ -8,7 +8,7 @@ const SketchTable = ({
     categories,
     categoriesMarked,
     importData,
-    error,
+    errorImport,
     handleUpdateTransactionCategory
 }) => {
 
@@ -27,8 +27,6 @@ const SketchTable = ({
 
     return (
         <div className="workspace__table">
-            {error && <p className="import__error">{error}</p>}
-
             <table className="table_sketchTable">
                 <thead>
                     <tr>
@@ -90,6 +88,10 @@ const SketchTable = ({
                     </tfoot>
                 )}
             </table>
+
+            {errorImport && 
+                <p className="import__error">{errorImport}</p>
+            }
         </div>
     );
 };

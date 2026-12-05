@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react';
 import { requestCategories, requestSavedCategories, requestCreateCategory, requestDeleteCategory } from '../Services/CategoriesService';
 
-const useCategories = (token, setProcessing, setError) => {
+const useCategories = (token) => {
     const [categories, setCategories] = useState([]);
     const [savedCategories, setSavedCategories] = useState(null);
+    const [processingCategories, setProcessingCategories] = useState(false);
+    const [errorCategories, setErrorCategories] = useState('');
 
     useEffect(() => {
         if (!token) return;
 
         const loadCategories = async () => {
+            setErrorCategories('');
+            setProcessingCategories(true);
+
             try {
                 const categories = await requestCategories(token);
                 const savedCategoriesIds = await requestSavedCategories(token);
@@ -16,7 +21,9 @@ const useCategories = (token, setProcessing, setError) => {
                 setCategories(categories);
                 setSavedCategories(savedCategoriesIds);
             } catch (error) {
-                setError(error.message);
+                setErrorCategories(error.message);
+            } finally {
+                setProcessingCategories(false);
             }
         };
 
@@ -25,8 +32,8 @@ const useCategories = (token, setProcessing, setError) => {
 
     const handleCreateCategory = async (event, handleCategoriesSelected) => {
         event.preventDefault();
-        setError('');
-        setProcessing(true);
+        setErrorCategories('');
+        setProcessingCategories(true);
 
         const form = event.currentTarget;
         const formData = new FormData(form);
@@ -44,17 +51,17 @@ const useCategories = (token, setProcessing, setError) => {
 
             form.reset();
         } catch (error) {
-            setError(error.message);
+            setErrorCategories(error.message);
         } finally {
-            setProcessing(false);
+            setProcessingCategories(false);
         }
     };
 
-    const handleDeleteCategory = async (categoryId, handleCategoriesSelected, handleRefreshImport) => {
+    const handleDeleteCategory = async (categoryId, handleCategoriesSelected, handleRefreshImport, handleRefreshRules) => {
         if (!window.confirm('¿Eliminar esta categoría?')) return;
         
-        setError('');
-        setProcessing(true);
+        setErrorCategories('');
+        setProcessingCategories(true);
 
         try {
             await requestDeleteCategory(token, categoryId);
@@ -65,11 +72,14 @@ const useCategories = (token, setProcessing, setError) => {
 
             handleCategoriesSelected(categoryId, false);
 
-            await handleRefreshImport();
+            await Promise.all([
+                handleRefreshImport(),
+                handleRefreshRules()
+            ]);
         } catch (error) {
-            setError(error.message);
+            setErrorCategories(error.message);
         } finally {
-            setProcessing(false);
+            setProcessingCategories(false);
         }
     };
 
@@ -81,6 +91,8 @@ const useCategories = (token, setProcessing, setError) => {
         globalCategories,
         userCategories,
         savedCategories,
+        processingCategories,
+        errorCategories,
         handleCreateCategory,
         handleDeleteCategory
     };

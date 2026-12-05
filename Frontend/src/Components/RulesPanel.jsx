@@ -7,6 +7,8 @@ import '../Styles/RulesPanel.css';
 
 const RulesPanel = ({
     processing,
+    errorRules,
+    errorRuleForm,
     rules,
     rulesMarked,
     categories,
@@ -14,11 +16,12 @@ const RulesPanel = ({
     handleCreateRule,
     handleUpdateRule,
     handleDeleteRule,
-    handleReorderRules
+    handleReorderRules,
+    handleClearRuleFormError
 }) => {
 
     
-    const { showRuleForm, editingRule, handleOpenCreateRule,  handleOpenEditRule, handleCloseRuleForm, handleSaveRule } = useRuleForm( handleCreateRule, handleUpdateRule, handleRulesSelected );
+    const { showRuleForm, editingRule, handleOpenCreateRule,  handleOpenEditRule, handleCloseRuleForm, handleSaveRule } = useRuleForm( handleCreateRule, handleUpdateRule, handleRulesSelected, handleClearRuleFormError );
 
     const handleMoveRule = (ruleId, direction) => {
         const ruleIds = rules.map(rule => rule.id);
@@ -67,9 +70,14 @@ const RulesPanel = ({
                 ))}
             </div>
 
+            {errorRules && (
+                <p className="rules__error">{errorRules}</p>
+            )}
+
             {showRuleForm && (
                 <RuleForm
                     processing={processing}
+                    errorRuleForm={errorRuleForm}
                     rule={editingRule}
                     categories={categories}
                     onSave={handleSaveRule}

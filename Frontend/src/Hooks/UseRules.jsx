@@ -1,29 +1,32 @@
 import { useEffect, useState } from 'react';
 import { requestRules, requestCreateRule, requestUpdateRule, requestDeleteRule, requestReorderRules } from '../Services/RulesService';
 
-const useRules = (token, setProcessing, setError) => {
+const useRules = (token) => {
 
     const [rules, setRules] = useState(null);
+    const [processingRules, setProcessingRules] = useState(false);
+    const [errorRules, setErrorRules] = useState('');
+    const [errorRuleForm, setErrorRuleForm] = useState('');
 
     useEffect(() => {
         if (!token) return;
 
-        setError('');
-        setProcessing(true);
+        setErrorRules('');
+        setProcessingRules(true);
 
         const loadRules = async () => {
             try {
                 const rules = await requestRules(token);
                 setRules(rules);
             } catch (error) {
-                setError(error.message);
+                setErrorRules(error.message);
             } finally {
-                setProcessing(false);
+                setProcessingRules(false);
             }
         };
 
         loadRules();
-    }, [token, setProcessing, setError]);
+    }, [token]);
 
     const handleRefreshRules = async () => {
         const rules = await requestRules(token);
@@ -31,8 +34,8 @@ const useRules = (token, setProcessing, setError) => {
     };
 
     const handleCreateRule = async (rule, handleRulesSelected) => {
-        setError('');
-        setProcessing(true);
+        setErrorRuleForm('');
+        setProcessingRules(true);
 
         try {
             const createdRule = await requestCreateRule(token, rule);
@@ -41,17 +44,17 @@ const useRules = (token, setProcessing, setError) => {
 
             return true;
         } catch (error) {
-            setError(error.message);
+            setErrorRuleForm(error.message);
 
             return false;
         } finally {
-            setProcessing(false);
+            setProcessingRules(false);
         }
     };
 
     const handleUpdateRule = async (ruleId, rule) => {
-        setError('');
-        setProcessing(true);
+        setErrorRuleForm('');
+        setProcessingRules(true);
 
         try {
             await requestUpdateRule(token, ruleId, rule);
@@ -59,19 +62,19 @@ const useRules = (token, setProcessing, setError) => {
 
             return true;
         } catch (error) {
-            setError(error.message);
+            setErrorRuleForm(error.message);
 
             return false;
         } finally {
-            setProcessing(false);
+            setProcessingRules(false);
         }
     };
 
     const handleDeleteRule = async (ruleId, handleRulesSelected) => {
         if (!window.confirm('¿Eliminar esta regla?')) return;
 
-        setError('');
-        setProcessing(true);
+        setErrorRules('');
+        setProcessingRules(true);
 
         try {
             await requestDeleteRule(token, ruleId);
@@ -82,27 +85,32 @@ const useRules = (token, setProcessing, setError) => {
 
             handleRulesSelected(ruleId, false);
         } catch (error) {
-            setError(error.message);
+            console.log('Error al eliminar regla:', error.message);
+            setErrorRules(error.message);
         } finally {
-            setProcessing(false);
+            setProcessingRules(false);
         }
     };
 
     const handleReorderRules = async (ruleIds) => {
-        setError('');
-        setProcessing(true);
+        setErrorRules('');
+        setProcessingRules(true);
 
         try {
             await requestReorderRules(token, ruleIds);
             await handleRefreshRules();
         } catch (error) {
-            setError(error.message);
+            setErrorRules(error.message);
         } finally {
-            setProcessing(false);
+            setProcessingRules(false);
         }
     };
 
-    return { rules, handleRefreshRules, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules };
+    const handleClearRuleFormError = () => {
+        setErrorRuleForm('');
+    };
+
+    return { rules, processingRules, errorRules, errorRuleForm, handleRefreshRules, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules, handleClearRuleFormError };
 };
 
 export default useRules;

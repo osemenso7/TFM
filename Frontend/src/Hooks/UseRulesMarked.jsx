@@ -19,7 +19,9 @@ const useRulesMarked = (rules) => {
                 return rules.filter(rule => rule.enabled).map(rule => rule.id);
             }
 
-            return currentRulesMarked;
+            const availableRuleIds = new Set(rules.map(rule => rule.id));
+
+            return currentRulesMarked.filter(id => availableRuleIds.has(id));
         });
 
     }, [rules, setRulesMarked]);
@@ -32,7 +34,9 @@ const useRulesMarked = (rules) => {
         );
     };
 
-    return { rulesMarked: rulesMarked ?? [], handleRulesSelected };
+    const rulesReady = rules !== null && rulesMarked !== null;
+
+    return { rulesMarked: rulesMarked ?? [], rulesReady, handleRulesSelected };
 };
 
 export default useRulesMarked;

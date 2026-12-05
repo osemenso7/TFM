@@ -86,7 +86,6 @@ public class RulesService {
                         .category(category)
                         .matchType(ruleRequestDto.getMatchType())
                         .priority(priority)
-                        .enabled(ruleRequestDto.getEnabled())
                         .build();
 
         Rule savedRule = ruleRepository.save(rule);
@@ -119,7 +118,6 @@ public class RulesService {
 
         rule.setCategory(category);
         rule.setMatchType(ruleRequestDto.getMatchType());
-        rule.setEnabled(ruleRequestDto.getEnabled());
 
         ruleConditionRepository.deleteByRule_Id(ruleId);
         List<RuleCondition> conditions = createConditions(rule, ruleRequestDto.getConditions());

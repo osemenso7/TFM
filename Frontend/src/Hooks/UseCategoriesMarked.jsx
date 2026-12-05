@@ -30,7 +30,9 @@ const useCategoriesMarked = (savedCategories) => {
         );
     };
 
-    return { categoriesMarked: categoriesMarked ?? [], handleCategoriesSelected };
+    const categoriesReady = savedCategories !== null && categoriesMarked !== null;
+
+    return { categoriesMarked: categoriesMarked ?? [], categoriesReady, handleCategoriesSelected };
 };
 
 export default useCategoriesMarked;

@@ -1,0 +1,14 @@
+.categories__error,
+.import__error,
+.header__error,
+.rules__error,
+.ruleForm__error {
+    margin: 0.5rem  0;
+    padding: 0.5rem 1rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    color: red;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}

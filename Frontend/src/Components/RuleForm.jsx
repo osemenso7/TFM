@@ -7,7 +7,7 @@ import useRuleConditions from '../Hooks/UseRuleConditions';
 
 import '../Styles/RuleForm.css';
 
-const RuleForm = ({ processing, rule, categories, onSave, onClose }) => {
+const RuleForm = ({ processing, errorRuleForm, rule, categories, onSave, onClose }) => {
 
     const [categoryId, setCategoryId] = useState(rule?.categoryId ?? '');
     const [matchType, setMatchType] = useState(rule?.matchType ?? 'AND');
@@ -20,7 +20,6 @@ const RuleForm = ({ processing, rule, categories, onSave, onClose }) => {
         const ruleData = {
             categoryId: Number(categoryId),
             matchType: matchType,
-            enabled: rule?.enabled ?? true,
             conditions: conditions.map((condition) => ({
                 field: condition.field,
                 operator: condition.operator,
@@ -57,6 +56,10 @@ const RuleForm = ({ processing, rule, categories, onSave, onClose }) => {
                             </label>
                         </div>
                     </div>
+
+                    {errorRuleForm && (
+                        <p className="ruleForm__error">{errorRuleForm}</p>
+                    )}
 
                     <div className="form__conditions">
                         <span>Condiciones</span>

@@ -9,6 +9,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,15 +87,12 @@ public class ImportsService {
                                                     .parse(reader)
             )
         {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
             Category uncategorized = categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
 
             for (CSVRecord csvRecord : parser) {
 
-                validateTransaction(csvRecord);
-
-                // Ignore metadata rows
-                if ((csvRecord.getRecordNumber() < 4) || (csvRecord.stream().allMatch(StringUtils::isBlank))) {
+                if (!validateCsvRow(csvRecord)) {
                     continue;
                 }
 
@@ -164,20 +162,38 @@ public class ImportsService {
         }
     }
 
-    private void validateTransaction(CSVRecord csvRecord) {
+    private boolean validateCsvRow(CSVRecord csvRecord) {
         long csvRow = csvRecord.getRecordNumber();
 
+        // Ignore metadata rows
+        if (csvRow < 3) {
+            return false;
+        }
+
+        // Validate headers
+        if (csvRow == 3) {
+            if (csvRecord.size() < 3
+                    || !csvRecord.get(0).trim().equalsIgnoreCase("Concepto")
+                    || !csvRecord.get(1).trim().equalsIgnoreCase("Fecha")
+                    || !csvRecord.get(2).trim().equalsIgnoreCase("Importe")) {
+
+                throw new InvalidImportException(ExceptionsImports.INVALID_HEADERS);
+            }
+
+            return false;
+        }
+
+        // Ignore empty rows
+        if (csvRecord.stream().allMatch(StringUtils::isBlank)) {
+            return false;
+        }
+
+        // Validate transaction structure
         if (csvRecord.size() < 3) {
             throw new InvalidImportException(ExceptionsImports.INVALID_FILE);
         }
 
-        if ((csvRow == 3) 
-                && (!csvRecord.get(0).trim().equalsIgnoreCase("Concepto")
-                    || !csvRecord.get(1).trim().equalsIgnoreCase("Fecha")
-                    || !csvRecord.get(2).trim().equalsIgnoreCase("Importe"))) {
-
-            throw new InvalidImportException(ExceptionsImports.INVALID_HEADERS);
-        }
+        return true;
     }
 
     @Transactional

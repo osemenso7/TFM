@@ -2,6 +2,8 @@ import '../Styles/SketchHeader.css';
 
 const SketchHeader = ({
     processing,
+    canSave,
+    errorSave,
     fileInputRef,
     handleImport,
     handleFileSelected,
@@ -13,6 +15,10 @@ const SketchHeader = ({
         <div className="workspace__header">
             <input type="search" className="header__searchBar" placeholder=" Buscar..." />
 
+            {errorSave && (
+                <p className="header__error">{errorSave}</p>
+            )}
+
             <div className="header__buttons">
                 <button type="button" className="buttons__export" onClick={handleExport} disabled={processing}>
                     <span className="buttons__text">Exportar</span>
@@ -22,7 +28,7 @@ const SketchHeader = ({
                     <span className="buttons__text">Importar</span>
                 </button>
 
-                <button type="button" className="buttons__import" onClick={handleSave} disabled={processing}>
+                <button type="button" className="buttons__import" onClick={handleSave} disabled={!canSave}>
                     <span className="buttons__text">Guardar</span>
                 </button>
             </div>

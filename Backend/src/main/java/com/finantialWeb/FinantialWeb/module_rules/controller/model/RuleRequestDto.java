@@ -25,9 +25,6 @@ public class RuleRequestDto {
     @NotNull
     private MatchType matchType;
 
-    @NotNull
-    private Boolean enabled;
-
     @NotEmpty
     @Size(max = 20)
     private List<@NotNull @Valid RuleConditionRequestDto> conditions;

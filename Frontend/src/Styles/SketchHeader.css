@@ -44,3 +44,8 @@
         color: white;
     }
 }
+
+.header__buttons > button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}

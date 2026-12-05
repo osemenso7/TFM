@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import useAuth from '../Hooks/UseAuth';
 import useCategories from '../Hooks/UseCategories';
 import useCategoriesMarked from '../Hooks/UseCategoriesMarked';
@@ -14,32 +12,34 @@ import SketchTable from '../Components/SketchTable';
 import RulesPanel from '../Components/RulesPanel';
 
 import '../Styles/Sketch.css';
+import '../Styles/Errors.css';
 
 const Sketch = () => {
 
     const { token } = useAuth();
 
-    const [processing, setProcessing] = useState(false);
-    const [error, setError] = useState('');
+    const { categories, globalCategories, userCategories, savedCategories, processingCategories, errorCategories, handleCreateCategory, handleDeleteCategory } = useCategories(token);
+    const { categoriesMarked, categoriesReady, handleCategoriesSelected } = useCategoriesMarked(savedCategories);
 
-    const { categories, globalCategories, userCategories, savedCategories, handleCreateCategory, handleDeleteCategory } = useCategories(token, setProcessing, setError);
-    const { categoriesMarked, handleCategoriesSelected } = useCategoriesMarked(savedCategories);
+    const { rules, processingRules, errorRules, errorRuleForm, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules, handleRefreshRules, handleClearRuleFormError } = useRules(token);
+    const { rulesMarked, rulesReady, handleRulesSelected } = useRulesMarked(rules);
 
-    const { rules, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules } = useRules(token, setProcessing, setError);
-    const { rulesMarked, handleRulesSelected } = useRulesMarked(rules);
-
-    const { fileInputRef, importData, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory } = useImport(token, setProcessing, setError);
-    const { handleSave } = useSave(token, categoriesMarked, rulesMarked, setProcessing, setError);
+    const { fileInputRef, importData, processingImport, errorImport, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory } = useImport(token);
+    const { processingSave, errorSave, handleSave } = useSave(token, categoriesMarked, rulesMarked, categoriesReady, rulesReady);
 
     const handleExport = () => {
         // Aquí puedes implementar la lógica para exportar los datos de las categorías seleccionadas
         console.log('Exportando categorías:', categoriesMarked);
     }
 
+    const processing = processingCategories || processingRules || processingImport || processingSave;
+    const canSave = categoriesReady && rulesReady && !processing;
+
     return (
         <div className="sketch">
             <CategoriesPanel
-                processing={processing}
+                processing={processing || !categoriesReady}
+                errorCategories={errorCategories}
                 globalCategories={globalCategories}
                 userCategories={userCategories}
                 categoriesMarked={categoriesMarked}
@@ -47,12 +47,15 @@ const Sketch = () => {
                 handleCreateCategory={handleCreateCategory}
                 handleDeleteCategory={handleDeleteCategory}
                 handleRefreshImport={handleRefreshImport}
+                handleRefreshRules={handleRefreshRules}
             />
 
             <div className="sketch__workspace">
                 <SketchHeader
                     processing={processing}
                     fileInputRef={fileInputRef}
+                    canSave={canSave}
+                    errorSave={errorSave}
                     handleImport={handleImport}
                     handleFileSelected={handleFileSelected}
                     handleSave={handleSave}
@@ -61,16 +64,18 @@ const Sketch = () => {
 
                 <div className="workspace__content">
                     <SketchTable
-                        processing={processing}
+                        processing={processing || !categoriesReady}
                         categories={categories}
                         categoriesMarked={categoriesMarked}
                         importData={importData}
-                        error={error}
+                        errorImport={errorImport}
                         handleUpdateTransactionCategory={handleUpdateTransactionCategory}
                     />
                     
                     <RulesPanel
-                        processing={processing}
+                        processing={processing || !rulesReady || !categoriesReady}
+                        errorRules={errorRules}
+                        errorRuleForm={errorRuleForm}
                         rules={rules}
                         rulesMarked={rulesMarked}
                         categories={categories}
@@ -79,6 +84,7 @@ const Sketch = () => {
                         handleUpdateRule={handleUpdateRule}
                         handleDeleteRule={handleDeleteRule}
                         handleReorderRules={handleReorderRules}
+                        handleClearRuleFormError={handleClearRuleFormError}
                     />
                 </div>
             </div>

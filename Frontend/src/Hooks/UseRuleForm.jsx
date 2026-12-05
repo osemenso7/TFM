@@ -1,21 +1,24 @@
 import { useState } from 'react';
 
-const useRuleForm = ( handleCreateRule, handleUpdateRule, handleRulesSelected ) => {
+const useRuleForm = ( handleCreateRule, handleUpdateRule, handleRulesSelected, handleClearRuleFormError ) => {
 
     const [showRuleForm, setShowRuleForm] = useState(false);
     const [editingRule, setEditingRule] = useState(null);
 
     const handleOpenCreateRule = () => {
+        handleClearRuleFormError();
         setEditingRule(null);
         setShowRuleForm(true);
     };
 
     const handleOpenEditRule = (rule) => {
+        handleClearRuleFormError();
         setEditingRule(rule);
         setShowRuleForm(true);
     };
 
     const handleCloseRuleForm = () => {
+        handleClearRuleFormError();
         setShowRuleForm(false);
         setEditingRule(null);
     };
