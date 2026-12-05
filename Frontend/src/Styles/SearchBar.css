@@ -1,0 +1,13 @@
+.searchBar {
+    height: 2rem;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 8px;
+    border: none;
+    box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.1);
+    padding-inline: 1rem;
+}
+
+.header__searchBar:focus {
+    outline: none;
+}

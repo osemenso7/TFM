@@ -1,23 +1,28 @@
 .sketch {
     display: flex;
     flex: 1;
-    padding: 1rem 0;
+    min-width: 0;
+    margin: 2.5rem;
+    gap: 2.5rem;
 }
 
 .sketch__workspace {
     display: flex;
-    flex-direction: column;
     flex: 1;
     min-width: 0;
-    margin: clamp(0.5rem, 2vw, 1.5rem);
     overflow-x: auto;
+    gap: 2.5rem;
 }
 
-.workspace__content {
+.workspace__imports,
+.workspace__management {
     display: flex;
-    align-items: flex-start;
-    justify-content: safe center;
-    min-width: 0;
-    gap: clamp(0.5rem, 3.2vw, 10rem);
-    margin-top: clamp(1rem, 5vw, 8rem);
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: clamp(1rem, 5vw, 8rem);
+}
+
+.workspace__imports {
+    flex-grow: 1;
+    min-width: max-content;
 }

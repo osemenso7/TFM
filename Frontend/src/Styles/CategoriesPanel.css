@@ -3,9 +3,7 @@
     flex-direction: column;
     min-width: max-content;
     height: fit-content;
-    margin-block: clamp(0.5rem, 2vw, 1.5rem);
-    margin-inline: clamp(1rem, 3vw, 3rem);
-    padding: clamp(0.75rem, 1.5vw, 2rem);
+    padding: 1.5rem;
     border-radius: 10px;
     background-color: rgb(223, 243, 216);
     box-shadow: 8px 8px 12px rgba(0, 0, 0, 0.1);

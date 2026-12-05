@@ -7,7 +7,8 @@ import useRules from '../Hooks/UseRules';
 import useRulesMarked from '../Hooks/UseRulesMarked';
 
 import CategoriesPanel from '../Components/CategoriesPanel';
-import SketchHeader from '../Components/SketchHeader';
+import SearchBar from '../Components/SearchBar';
+import SketchActions from '../Components/SketchActions';
 import SketchTable from '../Components/SketchTable';
 import RulesPanel from '../Components/RulesPanel';
 
@@ -51,18 +52,9 @@ const Sketch = () => {
             />
 
             <div className="sketch__workspace">
-                <SketchHeader
-                    processing={processing}
-                    fileInputRef={fileInputRef}
-                    canSave={canSave}
-                    errorSave={errorSave}
-                    handleImport={handleImport}
-                    handleFileSelected={handleFileSelected}
-                    handleSave={handleSave}
-                    handleExport={handleExport}
-                />
+                <div className="workspace__imports">
+                    <SearchBar />
 
-                <div className="workspace__content">
                     <SketchTable
                         processing={processing || !categoriesReady}
                         categories={categories}
@@ -71,7 +63,20 @@ const Sketch = () => {
                         errorImport={errorImport}
                         handleUpdateTransactionCategory={handleUpdateTransactionCategory}
                     />
-                    
+                </div>
+
+                <div className="workspace__management">
+                    <SketchActions
+                        processing={processing}
+                        fileInputRef={fileInputRef}
+                        canSave={canSave}
+                        errorSave={errorSave}
+                        handleImport={handleImport}
+                        handleFileSelected={handleFileSelected}
+                        handleSave={handleSave}
+                        handleExport={handleExport}
+                    />
+
                     <RulesPanel
                         processing={processing || !rulesReady || !categoriesReady}
                         errorRules={errorRules}

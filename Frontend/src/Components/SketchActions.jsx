@@ -1,6 +1,6 @@
-import '../Styles/SketchHeader.css';
+import '../Styles/SketchActions.css';
 
-const SketchHeader = ({
+const SketchActions = ({
     processing,
     canSave,
     errorSave,
@@ -12,14 +12,12 @@ const SketchHeader = ({
 }) => {
 
     return (
-        <div className="workspace__header">
-            <input type="search" className="header__searchBar" placeholder=" Buscar..." />
-
+        <div className="workspace__actions">
             {errorSave && (
-                <p className="header__error">{errorSave}</p>
+                <p className="actions__error">{errorSave}</p>
             )}
 
-            <div className="header__buttons">
+            <div className="actions__buttons">
                 <button type="button" className="buttons__export" onClick={handleExport} disabled={processing}>
                     <span className="buttons__text">Exportar</span>
                 </button>
@@ -28,7 +26,7 @@ const SketchHeader = ({
                     <span className="buttons__text">Importar</span>
                 </button>
 
-                <button type="button" className="buttons__import" onClick={handleSave} disabled={!canSave}>
+                <button type="button" className="buttons__save" onClick={handleSave} disabled={!canSave}>
                     <span className="buttons__text">Guardar</span>
                 </button>
             </div>
@@ -38,4 +36,4 @@ const SketchHeader = ({
     );
 };
 
-export default SketchHeader;
+export default SketchActions;
