@@ -57,7 +57,7 @@
     gap: 0.5rem;
 }
 
-.actions__btn {
+.actions__btn, .actions__deleteBtn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -72,6 +72,15 @@
 
 .actions__btn:active {
     -webkit-text-stroke: 0;
+}
+
+.actions__deleteBtn:hover {
+    -webkit-text-stroke: 0.5px;
+    color: red;
+}
+
+.actions__checkbox {
+    accent-color: green;
 }
 
 .actions__btn:disabled {

@@ -62,14 +62,13 @@ const Rule = ({
                         <i className="bi bi-arrow-down"/>
                     </button>
 
-                    <input
-                        type="checkbox" className="actions__checkbox" checked={isChecked} onChange={handleMark} disabled={processing}/>
+                    <input type="checkbox" className="actions__checkbox" checked={isChecked} onChange={handleMark} disabled={processing}/>
 
                     <button type="button" className="actions__btn" onClick={() => onEdit(rule)} disabled={processing}>
                         <i className="bi bi-pencil"/>
                     </button>
 
-                    <button type="button" className="actions__btn" onClick={() => onDelete(rule.id)} disabled={processing}>
+                    <button type="button" className="actions__deleteBtn" onClick={() => onDelete(rule.id)} disabled={processing}>
                         <i className="bi bi-x-circle"/>
                     </button>
                 </div>
