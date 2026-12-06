@@ -58,7 +58,7 @@ const useCategories = (token) => {
     };
 
     const handleDeleteCategory = async (categoryId, handleCategoriesSelected, handleRefreshImport, handleRefreshRules) => {
-        if (!window.confirm('¿Eliminar esta categoría? Se eliminarán las reglas asociadas')) return;
+        if (!window.confirm('¿Eliminar esta categoría? Se eliminarán las reglas asociadas.')) return;
         
         setErrorCategories('');
         setProcessingCategories(true);
