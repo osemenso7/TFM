@@ -109,7 +109,16 @@ const useRules = (token) => {
         setErrorRuleForm('');
     };
 
-    return { rules, processingRules, errorRules, errorRuleForm, handleRefreshRules, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules, handleClearRuleFormError };
+    const handleSyncEnabledRules = (ruleIds) => {
+        setRules((currentRules) =>
+            currentRules.map(rule => ({
+                ...rule,
+                enabled: ruleIds.includes(rule.id)
+            }))
+        );
+    };
+
+    return { rules, processingRules, errorRules, errorRuleForm, handleRefreshRules, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules, handleClearRuleFormError, handleSyncEnabledRules };
 };
 
 export default useRules;

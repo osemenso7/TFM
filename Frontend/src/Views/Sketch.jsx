@@ -22,11 +22,11 @@ const Sketch = () => {
     const { categories, globalCategories, userCategories, savedCategories, processingCategories, errorCategories, handleCreateCategory, handleDeleteCategory } = useCategories(token);
     const { categoriesMarked, categoriesReady, handleCategoriesSelected } = useCategoriesMarked(savedCategories);
 
-    const { rules, processingRules, errorRules, errorRuleForm, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules, handleRefreshRules, handleClearRuleFormError } = useRules(token);
-    const { rulesMarked, rulesReady, handleRulesSelected } = useRulesMarked(rules);
+    const { rules, processingRules, errorRules, errorRuleForm, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules, handleRefreshRules, handleClearRuleFormError, handleSyncEnabledRules } = useRules(token);
+    const { rulesMarked, rulesReady, rulesChanged, handleRulesSelected } = useRulesMarked(rules);
 
     const { fileInputRef, importData, processingImport, errorImport, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory } = useImport(token);
-    const { processingSave, errorSave, handleSave } = useSave(token, categoriesMarked, rulesMarked, categoriesReady, rulesReady);
+    const { processingSave, errorSave, errorSaveRules, handleSave, handleSaveOnlyRules  } = useSave(token, categoriesMarked, rulesMarked, categoriesReady, rulesReady, handleSyncEnabledRules);
 
     const handleExport = () => {
         // Aquí puedes implementar la lógica para exportar los datos de las categorías seleccionadas
@@ -35,6 +35,7 @@ const Sketch = () => {
 
     const processing = processingCategories || processingRules || processingImport || processingSave;
     const canSave = categoriesReady && rulesReady && !processing;
+    const canSaveRules = rulesReady && rulesChanged && !processing;
 
     return (
         <div className="sketch">
@@ -79,8 +80,10 @@ const Sketch = () => {
 
                     <RulesPanel
                         processing={processing || !rulesReady || !categoriesReady}
+                        canSaveRules={canSaveRules}
                         errorRules={errorRules}
                         errorRuleForm={errorRuleForm}
+                        errorSaveRules={errorSaveRules}
                         rules={rules}
                         rulesMarked={rulesMarked}
                         categories={categories}
@@ -90,6 +93,7 @@ const Sketch = () => {
                         handleDeleteRule={handleDeleteRule}
                         handleReorderRules={handleReorderRules}
                         handleClearRuleFormError={handleClearRuleFormError}
+                        handleSaveOnlyRules={handleSaveOnlyRules}
                     />
                 </div>
             </div>

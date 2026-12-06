@@ -52,3 +52,34 @@
     max-height: 60vh;
     overflow-y: auto;
 }
+
+.rules__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 0.75rem;
+}
+
+.rules__actions > button {
+    height: 2rem;
+    padding: 0 1rem;
+    border-radius: 8px;
+    white-space: nowrap;
+    border: none;
+    color: white;
+    background-color: rgb(102, 224, 108);
+    cursor: pointer;
+}
+
+.rules__actions > button:hover {
+    background-color: rgb(81, 177, 86);
+}
+
+.rules__actions > button:active {
+    background-color: rgb(102, 224, 108);
+}
+
+.rules__actions > button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

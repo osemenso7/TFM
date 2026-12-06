@@ -26,6 +26,7 @@ import com.finantialWeb.FinantialWeb.module_rules.data.RuleConditionJpaRepositor
 import com.finantialWeb.FinantialWeb.module_rules.data.RuleJpaRepository;
 import com.finantialWeb.FinantialWeb.module_rules.data.model.Rule;
 import com.finantialWeb.FinantialWeb.module_rules.data.model.RuleCondition;
+import com.finantialWeb.FinantialWeb.module_rules.service.model.RuleSet;
 import com.finantialWeb.FinantialWeb.module_rules.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_rules.utils.exceptions.ExceptionsRules;
 import com.finantialWeb.FinantialWeb.module_rules.utils.exceptions.InvalidRuleException;
@@ -50,18 +51,31 @@ public class RulesService {
     @Transactional(readOnly = true)
     public List<RuleResponseDto> getAllRules() {
         User user = getAuthenticatedUser();
-
         List<Rule> rules = ruleRepository.findByUser_IdOrderByPriorityAscIdAsc(user.getId());
+        Map<Long, List<RuleCondition>> conditionsByRuleId = getConditionsByRuleId(rules);
 
+        return rules.stream().map(rule -> RuleResponseDto.from(rule, conditionsByRuleId.getOrDefault(rule.getId(), List.of()))).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public RuleSet getEnabledRules() {
+        User user = getAuthenticatedUser();
+        List<Rule> rules = ruleRepository.findByUser_IdAndEnabledTrueOrderByPriorityAscIdAsc(user.getId());
+        Map<Long, List<RuleCondition>> conditionsByRuleId = getConditionsByRuleId(rules);
+
+        return new RuleSet(rules, conditionsByRuleId);
+    }
+
+    @SuppressWarnings("java:S1612")
+    private Map<Long, List<RuleCondition>> getConditionsByRuleId(List<Rule> rules) {
         if (rules.isEmpty()) {
-            return List.of();
+            return Map.of();
         }
 
         List<Long> ruleIds = rules.stream().map(rule -> rule.getId()).toList();
         List<RuleCondition> conditions = ruleConditionRepository.findByRule_IdInOrderByIdAsc(ruleIds);
-        Map<Long, List<RuleCondition>> conditionsByRule = conditions.stream().collect(Collectors.groupingBy(condition -> condition.getRule().getId()));
 
-        return rules.stream().map(rule -> RuleResponseDto.from(rule, conditionsByRule.getOrDefault(rule.getId(), List.of()))).toList();
+        return conditions.stream().collect(Collectors.groupingBy(condition -> condition.getRule().getId()));
     }
 
     @Transactional

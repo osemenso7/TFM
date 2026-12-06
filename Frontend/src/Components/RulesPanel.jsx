@@ -7,8 +7,10 @@ import '../Styles/RulesPanel.css';
 
 const RulesPanel = ({
     processing,
+    canSaveRules,
     errorRules,
     errorRuleForm,
+    errorSaveRules,
     rules,
     rulesMarked,
     categories,
@@ -17,7 +19,8 @@ const RulesPanel = ({
     handleUpdateRule,
     handleDeleteRule,
     handleReorderRules,
-    handleClearRuleFormError
+    handleClearRuleFormError,
+    handleSaveOnlyRules
 }) => {
 
     
@@ -70,8 +73,22 @@ const RulesPanel = ({
                 ))}
             </div>
 
+            <div className="rules__actions">
+                <button type="button" className="rules__applyBtn" disabled>
+                    Aplicar reglas
+                </button>
+
+                <button type="button" className="rules__saveBtn" onClick={handleSaveOnlyRules} disabled={!canSaveRules}>
+                    Guardar reglas
+                </button>
+            </div>
+
             {errorRules && (
                 <p className="rules__error">{errorRules}</p>
+            )}
+
+            {errorSaveRules && (
+                <p className="rules__error">{errorSaveRules}</p>
             )}
 
             {showRuleForm && (

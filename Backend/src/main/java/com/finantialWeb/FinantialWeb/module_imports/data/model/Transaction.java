@@ -38,6 +38,11 @@ public class Transaction {
     @ManyToOne(fetch = FetchType.LAZY)
     private Category category;
 
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = Consts.CLASSIFICATION_SOURCE, nullable = false, length = 20)
+    private ClassificationSource classificationSource = ClassificationSource.UNCATEGORIZED;
+
     public static Transaction createTransaction(String concept, LocalDate date, BigDecimal amount) {
 
         return Transaction.builder()

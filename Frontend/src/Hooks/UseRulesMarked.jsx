@@ -35,8 +35,9 @@ const useRulesMarked = (rules) => {
     };
 
     const rulesReady = rules !== null && rulesMarked !== null;
+    const rulesChanged = rulesReady && rules.some(rule => rule.enabled !== rulesMarked.includes(rule.id));
 
-    return { rulesMarked: rulesMarked ?? [], rulesReady, handleRulesSelected };
+    return { rulesMarked: rulesMarked ?? [], rulesReady, rulesChanged, handleRulesSelected };
 };
 
 export default useRulesMarked;

@@ -62,7 +62,9 @@ const Rule = ({
                         <i className="bi bi-arrow-down"/>
                     </button>
 
-                    <input type="checkbox" className="actions__checkbox" checked={isChecked} onChange={handleMark} disabled={processing}/>
+                    <div className="form-check form-switch actions__switch">
+                        <input type="checkbox" className="form-check-input" checked={isChecked} onChange={handleMark} disabled={processing}/>
+                    </div>
 
                     <button type="button" className="actions__btn" onClick={() => onEdit(rule)} disabled={processing}>
                         <i className="bi bi-pencil"/>

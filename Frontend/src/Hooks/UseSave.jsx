@@ -2,15 +2,14 @@ import { useState } from 'react';
 import { saveSelectedCategories } from '../Services/CategoriesService';
 import { saveEnabledRules } from '../Services/RulesService';
 
-const useSave = (token, categoriesMarked, rulesMarked, categoriesReady, rulesReady) => {
+const useSave = (token, categoriesMarked, rulesMarked, categoriesReady, rulesReady, handleSyncEnabledRules) => {
 
     const [processingSave, setProcessingSave] = useState(false);
     const [errorSave, setErrorSave] = useState('');
+    const [errorSaveRules, setErrorSaveRules] = useState('');
 
     const handleSave = async () => {
-        if (processingSave) return;
-
-        if (!categoriesReady || !rulesReady) {
+        if (processingSave || !categoriesReady || !rulesReady) {
             return;
         }
 
@@ -29,15 +28,33 @@ const useSave = (token, categoriesMarked, rulesMarked, categoriesReady, rulesRea
         }
     };
 
+    const handleSaveOnlyRules = async () => {
+        if (processingSave || !rulesReady) {
+            return;
+        }
+
+        setErrorSaveRules('');
+        setProcessingSave(true);
+
+        try {
+            await handleSaveRules();
+        } catch (error) {
+            setErrorSaveRules(error.message || 'Error al guardar las reglas');
+        } finally {
+            setProcessingSave(false);
+        }
+    };
+
     const handleSaveCategories = async () => {
         await saveSelectedCategories(token, categoriesMarked);
     };
 
     const handleSaveRules = async () => {
         await saveEnabledRules(token, rulesMarked);
+        handleSyncEnabledRules(rulesMarked);
     };
 
-    return { processingSave, errorSave, handleSave };
+    return { processingSave, errorSave, errorSaveRules, handleSave, handleSaveOnlyRules };
 };
 
 export default useSave;

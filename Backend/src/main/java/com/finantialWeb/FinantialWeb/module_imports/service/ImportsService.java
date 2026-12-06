@@ -31,11 +31,15 @@ import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidC
 import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
 import com.finantialWeb.FinantialWeb.module_imports.data.ImportJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepository;
+import com.finantialWeb.FinantialWeb.module_imports.data.model.ClassificationSource;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Import;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Transaction;
 import com.finantialWeb.FinantialWeb.module_imports.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.ExceptionsImports;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.InvalidImportException;
+import com.finantialWeb.FinantialWeb.module_rules.service.RuleEngine;
+import com.finantialWeb.FinantialWeb.module_rules.service.RulesService;
+import com.finantialWeb.FinantialWeb.module_rules.service.model.RuleSet;
 import com.finantialWeb.FinantialWeb.module_users.data.model.User;
 import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
@@ -54,12 +58,12 @@ public class ImportsService {
     private final ImportJpaRepository importRepository;
     private final TransactionJpaRepository transactionRepository;
     private final CategoryJpaRepository categoryRepository;
+    private final RulesService rulesService;
+    private final RuleEngine ruleEngine;
 
     @Transactional(readOnly = true)
     public ImportResponseDto getLatestImport() {
-
         User user = getAuthenticatedUser();
-
         Import importFile = importRepository.findFirstByUser_IdOrderByImportedAtDescIdDesc(user.getId()).orElse(null);
 
         if (importFile == null) {
@@ -130,6 +134,8 @@ public class ImportsService {
             throw new InvalidImportException(ExceptionsImports.EMPTY_FILE);
         }
 
+        applyRules(transactions);
+
         String filename = file.getOriginalFilename();
 
         if (filename.length() > Consts.MAX_STRING_LENGTH) {
@@ -196,6 +202,26 @@ public class ImportsService {
         return true;
     }
 
+    private void applyRules(List<Transaction> transactions) {
+        RuleSet ruleSet = rulesService.getEnabledRules();
+
+        if (ruleSet.rules().isEmpty()) {
+            return;
+        }
+
+        for (Transaction transaction : transactions) {
+            if (transaction.getClassificationSource() == ClassificationSource.MANUAL) {
+                continue;
+            }
+
+            ruleEngine.findMatchingRule(transaction, ruleSet.rules(), ruleSet.conditionsByRuleId())
+                        .ifPresent(rule -> {
+                            transaction.setCategory(rule.getCategory());
+                            transaction.setClassificationSource(ClassificationSource.RULE);
+                        });
+        }
+    }
+
     @Transactional
     public void updateTransactionCategory(Long transactionId, Long categoryId) {
         User user = getAuthenticatedUser();
@@ -203,6 +229,7 @@ public class ImportsService {
         Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(categoryId, categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
 
         transaction.setCategory(category);
+        transaction.setClassificationSource(ClassificationSource.MANUAL);
     }
 
     private User getAuthenticatedUser() {
