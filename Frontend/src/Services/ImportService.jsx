@@ -68,3 +68,41 @@ export const requestUpdateTransactionCategory = async (token, transactionId, cat
         throw new Error(data?.message || 'Error al actualizar la categoría');
     }
 };
+
+export const requestApplyManualRules = async (token, importId) => {
+    const response = await fetch(`${API_URL}/${importId}/rules/apply`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ targetMethod: 'POST' })
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(data?.message || 'Error al aplicar las reglas');
+    }
+
+    return data;
+};
+
+export const requestUndoManualRules = async (token, importId) => {
+    const response = await fetch(`${API_URL}/${importId}/rules/undo`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ targetMethod: 'POST' })
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(data?.message || 'Error al revertir los cambios');
+    }
+
+    return data;
+};

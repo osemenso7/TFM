@@ -25,7 +25,7 @@ const Sketch = () => {
     const { rules, processingRules, errorRules, errorRuleForm, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules, handleRefreshRules, handleClearRuleFormError, handleSyncEnabledRules } = useRules(token);
     const { rulesMarked, rulesReady, rulesChanged, handleRulesSelected } = useRulesMarked(rules);
 
-    const { fileInputRef, importData, processingImport, errorImport, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory } = useImport(token);
+    const { fileInputRef, importData, processingImport, errorImport, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory, handleApplyManualRules, handleUndoManualRules } = useImport(token);
     const { processingSave, errorSave, errorSaveRules, handleSave, handleSaveOnlyRules  } = useSave(token, categoriesMarked, rulesMarked, categoriesReady, rulesReady, handleSyncEnabledRules);
 
     const handleExport = () => {
@@ -36,6 +36,8 @@ const Sketch = () => {
     const processing = processingCategories || processingRules || processingImport || processingSave;
     const canSave = categoriesReady && rulesReady && !processing;
     const canSaveRules = rulesReady && rulesChanged && !processing;
+    const canApplyRules = !!importData && categoriesReady && rulesReady && !rulesChanged && rulesMarked.length > 0 && !processing;
+    const canUndoRules = !!importData?.canUndoRules && !processing;
 
     return (
         <div className="sketch">
@@ -81,6 +83,8 @@ const Sketch = () => {
                     <RulesPanel
                         processing={processing || !rulesReady || !categoriesReady}
                         canSaveRules={canSaveRules}
+                        canApplyRules={canApplyRules}
+                        canUndoRules={canUndoRules}
                         errorRules={errorRules}
                         errorRuleForm={errorRuleForm}
                         errorSaveRules={errorSaveRules}
@@ -94,6 +98,8 @@ const Sketch = () => {
                         handleReorderRules={handleReorderRules}
                         handleClearRuleFormError={handleClearRuleFormError}
                         handleSaveOnlyRules={handleSaveOnlyRules}
+                        handleApplyManualRules={handleApplyManualRules}
+                        handleUndoManualRules={handleUndoManualRules}
                     />
                 </div>
             </div>

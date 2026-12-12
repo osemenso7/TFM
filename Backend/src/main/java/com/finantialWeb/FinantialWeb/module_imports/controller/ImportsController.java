@@ -102,4 +102,54 @@ public class ImportsController {
 
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(
+        operationId = "applyManualRules",
+        description = "Aplicar reglas de categorización",
+        summary = "Aplica las reglas activas del usuario sobre los movimientos financieros de una importación."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200",
+                    description = "Rules applied successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ImportResponseDto.class))),
+            @ApiResponse(responseCode = "400",
+                    description = ExceptionsImports.IMPORT_NOT_FOUND),
+            @ApiResponse(responseCode = "401",
+                    description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500",
+                    description = "Internal server error")
+    })
+    @PostMapping("/{importId}/rules/apply")
+    public ResponseEntity<ImportResponseDto> applyManualRules(@PathVariable Long importId) {
+        ImportResponseDto response = importsService.applyManualRules(importId);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+        operationId = "undoManualRules",
+        description = "Revertir la aplicación de reglas de categorización",
+        summary = "Revierte los cambios producidos por la última aplicación manual de reglas sobre una importación."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200",
+                    description = "Rule changes reverted successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ImportResponseDto.class))),
+            @ApiResponse(responseCode = "400",
+                    description = ExceptionsImports.IMPORT_NOT_FOUND + " / " + ExceptionsImports.NO_RULE_CHANGES),
+            @ApiResponse(responseCode = "401",
+                    description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500",
+                    description = "Internal server error")
+    })
+    @PostMapping("/{importId}/rules/undo")
+    public ResponseEntity<ImportResponseDto> undoManualRules(@PathVariable Long importId) {
+        ImportResponseDto response = importsService.undoManualRules(importId);
+
+        return ResponseEntity.ok(response);
+    }
 }

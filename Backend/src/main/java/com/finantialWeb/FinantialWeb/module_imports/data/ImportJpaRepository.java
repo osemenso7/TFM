@@ -10,4 +10,6 @@ import com.finantialWeb.FinantialWeb.module_imports.data.model.Import;
 public interface ImportJpaRepository extends JpaRepository<Import, Long>, JpaSpecificationExecutor<Import> {
 
     Optional<Import> findFirstByUser_IdOrderByImportedAtDescIdDesc(Long userId);
+
+    Optional<Import> findByIdAndUser_Id(Long importId, Long userId);
 }

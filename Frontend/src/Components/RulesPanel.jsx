@@ -8,6 +8,8 @@ import '../Styles/RulesPanel.css';
 const RulesPanel = ({
     processing,
     canSaveRules,
+    canApplyRules,
+    canUndoRules,
     errorRules,
     errorRuleForm,
     errorSaveRules,
@@ -20,7 +22,9 @@ const RulesPanel = ({
     handleDeleteRule,
     handleReorderRules,
     handleClearRuleFormError,
-    handleSaveOnlyRules
+    handleSaveOnlyRules,
+    handleApplyManualRules,
+    handleUndoManualRules
 }) => {
 
     
@@ -74,8 +78,12 @@ const RulesPanel = ({
             </div>
 
             <div className="rules__actions">
-                <button type="button" className="rules__applyBtn" disabled>
+                <button type="button" className="rules__applyBtn" onClick={handleApplyManualRules} disabled={!canApplyRules}>
                     Aplicar reglas
+                </button>
+
+                <button type="button" className="rules__undoBtn" onClick={handleUndoManualRules} disabled={!canUndoRules}>
+                    Revertir reglas
                 </button>
 
                 <button type="button" className="rules__saveBtn" onClick={handleSaveOnlyRules} disabled={!canSaveRules}>

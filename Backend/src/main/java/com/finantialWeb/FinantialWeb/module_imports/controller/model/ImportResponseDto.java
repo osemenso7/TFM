@@ -19,13 +19,15 @@ public class ImportResponseDto {
     private Long id;
     private String filename;
     private List<TransactionResponseDto> transactions;
+    private boolean canUndoRules;
 
-    public static ImportResponseDto from(Import importFile, List<Transaction> transactions) {
+    public static ImportResponseDto from(Import importFile, List<Transaction> transactions, boolean canUndoRules) {
 
         return ImportResponseDto.builder()
                                     .id(importFile.getId())
                                     .filename(importFile.getFilename())
                                     .transactions(transactions.stream().map(TransactionResponseDto::from).toList())
+                                    .canUndoRules(canUndoRules)
                                     .build();
     }
 }

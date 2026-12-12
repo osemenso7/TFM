@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { requestImportCsv, requestLatestImport, requestUpdateTransactionCategory } from '../Services/ImportService';
+import { requestImportCsv, requestLatestImport, requestUpdateTransactionCategory, requestApplyManualRules, requestUndoManualRules } from '../Services/ImportService';
 import { ImportContext } from '../Context/ImportContext';
 
 const useImport = (token) => {
@@ -83,7 +83,46 @@ const useImport = (token) => {
         }
     };
 
-    return { fileInputRef, importData, processingImport, errorImport, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory };
+    const handleApplyManualRules = async () => {
+        setErrorImport('');
+        setProcessingImport(true);
+
+        try {
+            const data = await requestApplyManualRules(token, importData.id);
+            setImportData(data);
+        } catch (error) {
+            setErrorImport(error.message);
+        } finally {
+            setProcessingImport(false);
+        }
+    };
+
+    const handleUndoManualRules = async () => {
+        setErrorImport('');
+        setProcessingImport(true);
+
+        try {
+            const data = await requestUndoManualRules(token, importData.id);
+            setImportData(data);
+        } catch (error) {
+            setErrorImport(error.message);
+        } finally {
+            setProcessingImport(false);
+        }
+    };
+
+    return { 
+        fileInputRef,
+        importData,
+        processingImport,
+        errorImport,
+        handleImport,
+        handleFileSelected,
+        handleRefreshImport,
+        handleUpdateTransactionCategory,
+        handleApplyManualRules,
+        handleUndoManualRules
+    };
 };
 
 export default useImport;

@@ -20,6 +20,10 @@ public class Consts {
     public static final String CATEGORYID = "category_id";
     public static final String CLASSIFICATION_SOURCE = "classification_source";
 
+    public static final String TRANSACTIONID = "transaction_id";
+    public static final String PREVIOUS_CATEGORY_ID = "previous_category_id";
+    public static final String PREVIOUS_CLASSIFICATION_SOURCE = "previous_classification_source";
+
     public static final String UNCATEGORIZED = "Sin categorizar";
     public static final int MAX_TRANSACTIONS = 10000;
     public static final int MAX_STRING_LENGTH = 255;

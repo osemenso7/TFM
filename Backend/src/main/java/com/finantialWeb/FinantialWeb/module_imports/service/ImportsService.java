@@ -14,6 +14,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
@@ -30,9 +31,11 @@ import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.Exceptio
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
 import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
 import com.finantialWeb.FinantialWeb.module_imports.data.ImportJpaRepository;
+import com.finantialWeb.FinantialWeb.module_imports.data.RuleApplicationChangeJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.ClassificationSource;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Import;
+import com.finantialWeb.FinantialWeb.module_imports.data.model.RuleApplicationChange;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Transaction;
 import com.finantialWeb.FinantialWeb.module_imports.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.ExceptionsImports;
@@ -58,6 +61,7 @@ public class ImportsService {
     private final ImportJpaRepository importRepository;
     private final TransactionJpaRepository transactionRepository;
     private final CategoryJpaRepository categoryRepository;
+    private final RuleApplicationChangeJpaRepository ruleApplicationChangeRepository;
     private final RulesService rulesService;
     private final RuleEngine ruleEngine;
 
@@ -71,8 +75,9 @@ public class ImportsService {
         }
 
         List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
+        boolean canUndoRules = ruleApplicationChangeRepository.existsByUser_IdAndTransaction_ImportFile_Id(user.getId(), importFile.getId());
 
-        return ImportResponseDto.from(importFile, transactions);
+        return ImportResponseDto.from(importFile, transactions, canUndoRules);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -134,7 +139,7 @@ public class ImportsService {
             throw new InvalidImportException(ExceptionsImports.EMPTY_FILE);
         }
 
-        applyRules(transactions);
+        applyRules(transactions, false);
 
         String filename = file.getOriginalFilename();
 
@@ -155,8 +160,53 @@ public class ImportsService {
         transactions.forEach(transaction ->transaction.setImportFile(savedImport));
         List<Transaction> savedTransactions = transactionRepository.saveAll(transactions);
 
-        return ImportResponseDto.from(savedImport, savedTransactions);
+        ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
+
+        return ImportResponseDto.from(savedImport, savedTransactions, false);
     }
+
+    @Transactional
+    public ImportResponseDto applyManualRules(Long importId) {
+        User user = getAuthenticatedUser();
+        Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
+        List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
+
+        List<RuleApplicationChange> changes = applyRules(transactions, true);
+        boolean canUndoRules;
+
+        if (!changes.isEmpty()) {
+            ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
+            ruleApplicationChangeRepository.flush();
+            ruleApplicationChangeRepository.saveAll(changes);
+            canUndoRules = true;
+        } else {
+            canUndoRules = ruleApplicationChangeRepository.existsByUser_IdAndTransaction_ImportFile_Id(user.getId(), importFile.getId());
+        }
+
+        return ImportResponseDto.from(importFile, transactions, canUndoRules);
+    }
+
+    @Transactional
+    public ImportResponseDto undoManualRules(Long importId) {
+        User user = getAuthenticatedUser();
+        Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
+        List<RuleApplicationChange> changes = ruleApplicationChangeRepository.findByUser_Id(user.getId());
+
+        if (changes.isEmpty() || changes.stream().anyMatch(change -> !Objects.equals(change.getTransaction().getImportFile().getId(), importId))) {
+            throw new InvalidImportException(ExceptionsImports.NO_RULE_CHANGES);
+        }
+
+        for (RuleApplicationChange change : changes) {
+            Transaction transaction = change.getTransaction();
+            transaction.setCategory(change.getPreviousCategory());
+            transaction.setClassificationSource(change.getPreviousClassificationSource());
+        }
+
+        ruleApplicationChangeRepository.deleteAll(changes);
+        List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
+
+        return ImportResponseDto.from(importFile, transactions, false);
+}
 
     private void validateFile(MultipartFile file) {
         if (file.isEmpty()) {
@@ -202,11 +252,12 @@ public class ImportsService {
         return true;
     }
 
-    private void applyRules(List<Transaction> transactions) {
+    private List<RuleApplicationChange> applyRules(List<Transaction> transactions, boolean registerChanges) {
         RuleSet ruleSet = rulesService.getEnabledRules();
+        List<RuleApplicationChange> changes = new ArrayList<>();
 
         if (ruleSet.rules().isEmpty()) {
-            return;
+            return changes;
         }
 
         for (Transaction transaction : transactions) {
@@ -216,10 +267,27 @@ public class ImportsService {
 
             ruleEngine.findMatchingRule(transaction, ruleSet.rules(), ruleSet.conditionsByRuleId())
                         .ifPresent(rule -> {
+                            if (registerChanges) {
+                                Long previousCategoryId = transaction.getCategory() != null ? transaction.getCategory().getId() : null;
+
+                                if (Objects.equals(previousCategoryId, rule.getCategory().getId()) && transaction.getClassificationSource() == ClassificationSource.RULE) {
+                                    return;
+                                }
+
+                                changes.add(RuleApplicationChange.builder()
+                                                                    .user(transaction.getImportFile().getUser())
+                                                                    .transaction(transaction)
+                                                                    .previousCategory(transaction.getCategory())
+                                                                    .previousClassificationSource(transaction.getClassificationSource())
+                                                                    .build());
+                            }
+
                             transaction.setCategory(rule.getCategory());
                             transaction.setClassificationSource(ClassificationSource.RULE);
                         });
         }
+
+        return changes;
     }
 
     @Transactional
@@ -230,6 +298,8 @@ public class ImportsService {
 
         transaction.setCategory(category);
         transaction.setClassificationSource(ClassificationSource.MANUAL);
+
+        ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
     }
 
     private User getAuthenticatedUser() {

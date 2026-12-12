@@ -17,6 +17,7 @@ import com.finantialWeb.FinantialWeb.module_categories.data.model.UserCategory;
 import com.finantialWeb.FinantialWeb.module_categories.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
+import com.finantialWeb.FinantialWeb.module_imports.data.RuleApplicationChangeJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.ClassificationSource;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Transaction;
@@ -38,6 +39,7 @@ public class CategoriesService {
     private final CategoryJpaRepository categoryRepository;
     private final UserCategoryJpaRepository usercategoryRepository;
     private final TransactionJpaRepository transactionRepository;
+    private final RuleApplicationChangeJpaRepository ruleApplicationChangeRepository;
 
     public List<CategoryDto> getAllCategories() {
         User user = getAuthenticatedUser();
@@ -136,6 +138,8 @@ public class CategoriesService {
             transaction.setClassificationSource(ClassificationSource.UNCATEGORIZED);
         });
 
+        ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
+        ruleApplicationChangeRepository.flush();
         categoryRepository.delete(category);
     }
 

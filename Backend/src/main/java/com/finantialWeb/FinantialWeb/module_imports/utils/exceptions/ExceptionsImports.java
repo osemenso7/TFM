@@ -12,4 +12,6 @@ public class ExceptionsImports {
     public static final String INVALID_HEADERS = "Cabeceras del archivo no válidas";
     public static final String INVALID_VALUE = "Valor no válido";
     public static final String TRANSACTION_NOT_FOUND = "Transacción no encontrada";
+    public static final String IMPORT_NOT_FOUND = "Importación no encontrada";
+    public static final String NO_RULE_CHANGES = "No hay cambios de reglas que revertir";
 }
