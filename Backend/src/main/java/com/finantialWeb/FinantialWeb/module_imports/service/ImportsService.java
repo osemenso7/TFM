@@ -206,7 +206,7 @@ public class ImportsService {
         List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
 
         return ImportResponseDto.from(importFile, transactions, false);
-}
+    }
 
     private void validateFile(MultipartFile file) {
         if (file.isEmpty()) {
