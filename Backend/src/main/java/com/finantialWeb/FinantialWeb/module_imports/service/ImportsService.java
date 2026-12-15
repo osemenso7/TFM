@@ -98,8 +98,14 @@ public class ImportsService {
         {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
             Category uncategorized = categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
+            boolean headersFound = false;
 
             for (CSVRecord csvRecord : parser) {
+
+                if (!headersFound) {
+                    headersFound = isCsvHeader(csvRecord);
+                    continue;
+                }
 
                 if (!validateCsvRow(csvRecord)) {
                     continue;
@@ -120,7 +126,7 @@ public class ImportsService {
 
                 try {
                     date = LocalDate.parse(csvRecord.get(1).trim(), formatter);
-                    amount = new BigDecimal(csvRecord.get(2).trim());
+                    amount = parseAmount(csvRecord.get(2));
                 } catch (DateTimeParseException | NumberFormatException ex) {
                     throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
                 }
@@ -132,6 +138,10 @@ public class ImportsService {
                 Transaction transaction = Transaction.createTransaction(concept, date, amount);
                 transaction.setCategory(uncategorized);
                 transactions.add(transaction);
+            }
+
+            if (!headersFound) {
+                throw new InvalidImportException(ExceptionsImports.INVALID_HEADERS);
             }
         }
 
@@ -218,27 +228,18 @@ public class ImportsService {
         }
     }
 
+    private boolean isCsvHeader(CSVRecord csvRecord) {
+        return csvRecord.size() >= 3
+                && (csvRecord.get(0).trim().equalsIgnoreCase("Concepto")
+                    || csvRecord.get(0).trim().equalsIgnoreCase("Concepte"))
+                && (csvRecord.get(1).trim().equalsIgnoreCase("Fecha")
+                    || csvRecord.get(1).trim().equalsIgnoreCase("Data")
+                    || csvRecord.get(1).trim().equalsIgnoreCase("F. Operativa"))
+                && (csvRecord.get(2).trim().equalsIgnoreCase("Importe")
+                    || csvRecord.get(2).trim().equalsIgnoreCase("Import"));
+    }
+
     private boolean validateCsvRow(CSVRecord csvRecord) {
-        long csvRow = csvRecord.getRecordNumber();
-
-        // Ignore metadata rows
-        if (csvRow < 3) {
-            return false;
-        }
-
-        // Validate headers
-        if (csvRow == 3) {
-            if (csvRecord.size() < 3
-                    || !csvRecord.get(0).trim().equalsIgnoreCase("Concepto")
-                    || !csvRecord.get(1).trim().equalsIgnoreCase("Fecha")
-                    || !csvRecord.get(2).trim().equalsIgnoreCase("Importe")) {
-
-                throw new InvalidImportException(ExceptionsImports.INVALID_HEADERS);
-            }
-
-            return false;
-        }
-
         // Ignore empty rows
         if (csvRecord.stream().allMatch(StringUtils::isBlank)) {
             return false;
@@ -250,6 +251,23 @@ public class ImportsService {
         }
 
         return true;
+    }
+
+    private BigDecimal parseAmount(String value) {
+        String amount = value.trim();
+
+        if (amount.endsWith("EUR")) {
+            amount = amount.substring(0, amount.length() - 3).trim();
+        }
+
+        // Validate and normalize Spanish number format
+        if (amount.matches("[+-]?(\\d+|\\d{1,3}(\\.\\d{3})+),\\d{1,2}")) {
+            amount = amount.replace(".", "").replace(",", ".");
+        } else if (!amount.matches("[+-]?\\d+(\\.\\d{1,2})?")) {
+            throw new NumberFormatException();
+        }
+
+        return new BigDecimal(amount);
     }
 
     private List<RuleApplicationChange> applyRules(List<Transaction> transactions, boolean registerChanges) {

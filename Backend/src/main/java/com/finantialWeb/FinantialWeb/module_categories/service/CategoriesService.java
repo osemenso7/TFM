@@ -44,7 +44,7 @@ public class CategoriesService {
     public List<CategoryDto> getAllCategories() {
         User user = getAuthenticatedUser();
 
-        return categoryRepository.findByIsGlobalTrueOrUser_Id(user.getId())
+        return categoryRepository.findByIsGlobalTrueOrUser_IdOrderByIdAsc(user.getId())
                                         .stream()
                                         .map(CategoryDto::from)
                                         .toList();
@@ -75,7 +75,7 @@ public class CategoriesService {
         }
 
         Set<Long> selectedCategoriesIds = new HashSet<>(categoryIds);
-        Set<Long> availableCategoryIds = categoryRepository.findByIsGlobalTrueOrUser_Id(userId)
+        Set<Long> availableCategoryIds = categoryRepository.findByIsGlobalTrueOrUser_IdOrderByIdAsc(userId)
                                                                 .stream()
                                                                 .map(category -> category.getId())
                                                                 .collect(Collectors.toSet());

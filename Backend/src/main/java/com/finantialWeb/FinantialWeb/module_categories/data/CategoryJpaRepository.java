@@ -10,7 +10,7 @@ import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 
 public interface CategoryJpaRepository extends JpaRepository<Category, Long>, JpaSpecificationExecutor<Category> {
 
-    List<Category> findByIsGlobalTrueOrUser_Id(Long userId);
+    List<Category> findByIsGlobalTrueOrUser_IdOrderByIdAsc(Long userId);
 
     Optional<Category>findByNameAndIsGlobalTrue(String name);
 
