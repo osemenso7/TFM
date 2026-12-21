@@ -1,0 +1,2 @@
+threshold;total_transactions;classified_transactions;unclassified_transactions;correct_predictions;incorrect_predictions;coverage;accuracy
+0.85;1253;1158;95;1147;11;0.9241819632881085;0.9905008635578584
