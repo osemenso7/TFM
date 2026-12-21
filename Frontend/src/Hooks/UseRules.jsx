@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { requestRules, requestCreateRule, requestUpdateRule, requestDeleteRule, requestReorderRules } from '../Services/RulesService';
+import useTemporaryMessage from './UseTemporaryMessage';
 
 const useRules = (token) => {
 
     const [rules, setRules] = useState(null);
     const [processingRules, setProcessingRules] = useState(false);
-    const [errorRules, setErrorRules] = useState('');
-    const [errorRuleForm, setErrorRuleForm] = useState('');
+    const [errorRules, setErrorRules] = useTemporaryMessage();
+    const [errorRuleForm, setErrorRuleForm] = useTemporaryMessage();
 
     useEffect(() => {
         if (!token) return;

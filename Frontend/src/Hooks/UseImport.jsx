@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { requestImportCsv, requestLatestImport, requestUpdateTransactionCategory, requestApplyManualRules, requestUndoManualRules } from '../Services/ImportService';
 import { ImportContext } from '../Context/ImportContext';
+import useTemporaryMessage from './UseTemporaryMessage';
 
 const useImport = (token) => {
 
@@ -13,7 +14,7 @@ const useImport = (token) => {
     const fileInputRef = useRef(null);
     const { importData, setImportData, setExpandedCategories } = context;
     const [processingImport, setProcessingImport] = useState(false);
-    const [errorImport, setErrorImport] = useState('');
+    const [errorImport, setErrorImport] = useTemporaryMessage();
 
     useEffect(() => {
 
@@ -56,6 +57,7 @@ const useImport = (token) => {
             const data = await requestImportCsv(file, token);
             setImportData(data);
             setExpandedCategories([]);
+            setErrorImport(data.warning ?? '');
         } catch (error) {
             setErrorImport(error.message || 'Archivo no válido');
         } finally {

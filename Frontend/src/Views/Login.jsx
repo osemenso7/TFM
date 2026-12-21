@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useState } from 'react';
 
 import useAuth from '../Hooks/UseAuth';
+import useTemporaryMessage from '../Hooks/UseTemporaryMessage';
 
 import '../Styles/Login.css';
 
@@ -9,7 +10,7 @@ const Login = () => {
 
     const { login } = useAuth();
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+    const [error, setError] = useTemporaryMessage();
 
     const handleLogin = async (event) => {
         event.preventDefault();

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
 import useAuth from '../Hooks/UseAuth';
+import useTemporaryMessage from '../Hooks/UseTemporaryMessage';
 
 import '../Styles/Register.css';
 
@@ -11,7 +12,7 @@ const Register = () => {
 
     const { register } = useAuth();
     const [registering, setregistering] = useState(false);
-    const [error, setError] = useState('');
+    const [error, setError] = useTemporaryMessage();
 
     const formatDate = (date) => {
         return date.split("-").reverse().join("-");

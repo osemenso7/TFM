@@ -29,6 +29,8 @@ import com.finantialWeb.FinantialWeb.module_categories.data.CategoryJpaRepositor
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
+import com.finantialWeb.FinantialWeb.module_classification.service.ClassificationService;
+import com.finantialWeb.FinantialWeb.module_classification.utils.exceptions.ClassificationException;
 import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
 import com.finantialWeb.FinantialWeb.module_imports.data.ImportJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.RuleApplicationChangeJpaRepository;
@@ -64,6 +66,7 @@ public class ImportsService {
     private final RuleApplicationChangeJpaRepository ruleApplicationChangeRepository;
     private final RulesService rulesService;
     private final RuleEngine ruleEngine;
+    private final ClassificationService classificationService;
 
     @Transactional(readOnly = true)
     public ImportResponseDto getLatestImport() {
@@ -77,7 +80,7 @@ public class ImportsService {
         List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
         boolean canUndoRules = ruleApplicationChangeRepository.existsByUser_IdAndTransaction_ImportFile_Id(user.getId(), importFile.getId());
 
-        return ImportResponseDto.from(importFile, transactions, canUndoRules);
+        return ImportResponseDto.from(importFile, transactions, canUndoRules, null);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -151,6 +154,15 @@ public class ImportsService {
 
         applyRules(transactions, false);
 
+        String warning = null;
+
+        try {
+            classificationService.classifyTransactions(transactions);
+        } catch (ClassificationException e) {
+            log.warn("Machine Learning classification failed: {}", e.getMessage());
+            warning = Consts.CLASSIFICATION_WARNING;
+        }
+
         String filename = file.getOriginalFilename();
 
         if (filename.length() > Consts.MAX_STRING_LENGTH) {
@@ -172,7 +184,7 @@ public class ImportsService {
 
         ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
 
-        return ImportResponseDto.from(savedImport, savedTransactions, false);
+        return ImportResponseDto.from(savedImport, savedTransactions, false, warning);
     }
 
     @Transactional
@@ -193,7 +205,7 @@ public class ImportsService {
             canUndoRules = ruleApplicationChangeRepository.existsByUser_IdAndTransaction_ImportFile_Id(user.getId(), importFile.getId());
         }
 
-        return ImportResponseDto.from(importFile, transactions, canUndoRules);
+        return ImportResponseDto.from(importFile, transactions, canUndoRules, null);
     }
 
     @Transactional
@@ -215,7 +227,7 @@ public class ImportsService {
         ruleApplicationChangeRepository.deleteAll(changes);
         List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
 
-        return ImportResponseDto.from(importFile, transactions, false);
+        return ImportResponseDto.from(importFile, transactions, false, null);
     }
 
     private void validateFile(MultipartFile file) {
@@ -248,6 +260,11 @@ public class ImportsService {
         // Validate transaction structure
         if (csvRecord.size() < 3) {
             throw new InvalidImportException(ExceptionsImports.INVALID_FILE);
+        }
+
+        // Validate required transaction fields
+        if (csvRecord.stream().limit(3).anyMatch(StringUtils::isBlank)) {
+            throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
         }
 
         return true;

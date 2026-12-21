@@ -22,5 +22,11 @@ spring:
         "[format_sql]": true
         "[dialect]": org.hibernate.dialect.PostgreSQLDialect
 
+classification:
+  api:
+    url: ${CLASSIFICATION_API_URL:http://127.0.0.1:8000}
+    connect-timeout: 1000
+    read-timeout: 3000
+
 server:
   port: 8082

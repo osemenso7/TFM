@@ -19,4 +19,6 @@ public interface CategoryJpaRepository extends JpaRepository<Category, Long>, Jp
     Optional<Category> findByIdAndIsGlobalTrueOrIdAndUser_Id(Long globalCategoryId, Long userCategoryId, Long userId);
 
     boolean existsByNameAndIsGlobalTrueOrNameAndUser_Id(String globalName, String userName, Long userId);
+
+    List<Category> findByIsGlobalTrue();
 }

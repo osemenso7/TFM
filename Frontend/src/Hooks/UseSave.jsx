@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { saveSelectedCategories } from '../Services/CategoriesService';
 import { saveEnabledRules } from '../Services/RulesService';
+import useTemporaryMessage from './UseTemporaryMessage';
 
 const useSave = (token, categoriesMarked, rulesMarked, categoriesReady, rulesReady, handleSyncEnabledRules) => {
 
     const [processingSave, setProcessingSave] = useState(false);
-    const [errorSave, setErrorSave] = useState('');
-    const [errorSaveRules, setErrorSaveRules] = useState('');
+    const [errorSave, setErrorSave] = useTemporaryMessage();
+    const [errorSaveRules, setErrorSaveRules] = useTemporaryMessage();
 
     const handleSave = async () => {
         if (processingSave || !categoriesReady || !rulesReady) {

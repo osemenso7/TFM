@@ -28,4 +28,6 @@ public class Consts {
     public static final int MAX_TRANSACTIONS = 10000;
     public static final int MAX_STRING_LENGTH = 255;
     public static final BigDecimal MAX_AMOUNT = new BigDecimal("9999999999.99");
+
+    public static final String CLASSIFICATION_WARNING = "No se ha podido realizar la clasificación mediante Machine Learning. Los movimientos se han importado correctamente y se han conservado las categorías asignadas mediante reglas personalizadas.";
 }

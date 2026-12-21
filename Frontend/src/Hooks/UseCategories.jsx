@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { requestCategories, requestSavedCategories, requestCreateCategory, requestDeleteCategory } from '../Services/CategoriesService';
+import useTemporaryMessage from './UseTemporaryMessage';
 
 const useCategories = (token) => {
     const [categories, setCategories] = useState([]);
     const [savedCategories, setSavedCategories] = useState(null);
     const [processingCategories, setProcessingCategories] = useState(false);
-    const [errorCategories, setErrorCategories] = useState('');
+    const [errorCategories, setErrorCategories] = useTemporaryMessage();
 
     useEffect(() => {
         if (!token) return;
