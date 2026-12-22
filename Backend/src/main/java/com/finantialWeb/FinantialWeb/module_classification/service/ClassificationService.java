@@ -2,6 +2,7 @@ package com.finantialWeb.FinantialWeb.module_classification.service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -28,10 +29,10 @@ public class ClassificationService {
     private final CategoryJpaRepository categoryRepository;
 
     @SuppressWarnings("null")
-    public void classifyTransactions(List<Transaction> transactions) {
+    public void classifyTransactions(List<Transaction> transactions, Set<Long> selectedCategoryIds) {
         List<Transaction> pendingTransactions = transactions.stream().filter(transaction -> transaction.getClassificationSource() == ClassificationSource.UNCATEGORIZED).toList();
 
-        if (pendingTransactions.isEmpty()) {
+        if (pendingTransactions.isEmpty() || selectedCategoryIds.isEmpty()) {
             return;
         }
 
@@ -41,7 +42,7 @@ public class ClassificationService {
         Map<String, Category> categories = categoryRepository.findByIsGlobalTrue().stream().collect(Collectors.toMap(Category::getName, Function.identity()));
 
         validatePredictions(pendingTransactions, predictions, categories);
-        applyPredictions(pendingTransactions, predictions, categories);
+        applyPredictions(pendingTransactions, predictions, categories, selectedCategoryIds);
     }
 
     private PredictionRequestDto buildPredictionRequest(List<Transaction> transactions) {
@@ -62,16 +63,17 @@ public class ClassificationService {
         }
     }
 
-    private void applyPredictions(List<Transaction> transactions, List<PredictionOutputDto> predictions, Map<String, Category> categories) {
+    private void applyPredictions(List<Transaction> transactions, List<PredictionOutputDto> predictions, Map<String, Category> categories, Set<Long> selectedCategoryIds) {
         for (int i = 0; i < transactions.size(); i++) {
             String categoryName = predictions.get(i).getCategory();
+            Category category = categories.get(categoryName);
 
-            if (Consts.UNCATEGORIZED.equals(categoryName)) {
+            if (Consts.UNCATEGORIZED.equals(categoryName) || !selectedCategoryIds.contains(category.getId())) {
                 continue;
             }
 
             Transaction transaction = transactions.get(i);
-            transaction.setCategory(categories.get(categoryName));
+            transaction.setCategory(category);
             transaction.setClassificationSource(ClassificationSource.ML);
         }
     }

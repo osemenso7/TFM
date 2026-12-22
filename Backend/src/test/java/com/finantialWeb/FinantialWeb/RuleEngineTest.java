@@ -1,4 +1,4 @@
-package com.finantialWeb.FinantialWeb.module_rules.service;
+package com.finantialWeb.FinantialWeb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -18,6 +18,7 @@ import com.finantialWeb.FinantialWeb.module_rules.data.model.RuleCondition;
 import com.finantialWeb.FinantialWeb.module_rules.data.model.RuleEnums.MatchType;
 import com.finantialWeb.FinantialWeb.module_rules.data.model.RuleEnums.RuleField;
 import com.finantialWeb.FinantialWeb.module_rules.data.model.RuleEnums.RuleOperator;
+import com.finantialWeb.FinantialWeb.module_rules.service.RuleEngine;
 
 class RuleEngineTest {
 

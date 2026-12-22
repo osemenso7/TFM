@@ -11,10 +11,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
+import java.util.*;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
@@ -27,6 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.finantialWeb.FinantialWeb.module_categories.data.CategoryJpaRepository;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
+import com.finantialWeb.FinantialWeb.module_categories.service.CategoriesService;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.ExceptionsCategories;
 import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidCategoryException;
 import com.finantialWeb.FinantialWeb.module_classification.service.ClassificationService;
@@ -42,6 +40,7 @@ import com.finantialWeb.FinantialWeb.module_imports.data.model.Transaction;
 import com.finantialWeb.FinantialWeb.module_imports.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.ExceptionsImports;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.InvalidImportException;
+import com.finantialWeb.FinantialWeb.module_rules.data.model.Rule;
 import com.finantialWeb.FinantialWeb.module_rules.service.RuleEngine;
 import com.finantialWeb.FinantialWeb.module_rules.service.RulesService;
 import com.finantialWeb.FinantialWeb.module_rules.service.model.RuleSet;
@@ -62,6 +61,7 @@ public class ImportsService {
     private final UsersService usersService;
     private final ImportJpaRepository importRepository;
     private final TransactionJpaRepository transactionRepository;
+    private final CategoriesService categoriesService;
     private final CategoryJpaRepository categoryRepository;
     private final RuleApplicationChangeJpaRepository ruleApplicationChangeRepository;
     private final RulesService rulesService;
@@ -110,37 +110,13 @@ public class ImportsService {
                     continue;
                 }
 
-                if (!validateCsvRow(csvRecord)) {
-                    continue;
+                if (validateCsvRow(csvRecord)) {
+                    if (transactions.size() >= Consts.MAX_TRANSACTIONS) {
+                        throw new InvalidImportException(ExceptionsImports.INVALID_FILE);
+                    }
+
+                    transactions.add(parseTransaction(csvRecord, formatter, uncategorized));
                 }
-
-                if (transactions.size() >= Consts.MAX_TRANSACTIONS) {
-                    throw new InvalidImportException(ExceptionsImports.INVALID_FILE);
-                }
-
-                String concept = csvRecord.get(0).trim();
-
-                if (concept.length() > Consts.MAX_STRING_LENGTH) {
-                    concept = concept.substring(0, Consts.MAX_STRING_LENGTH);
-                }
-
-                LocalDate date;
-                BigDecimal amount;
-
-                try {
-                    date = LocalDate.parse(csvRecord.get(1).trim(), formatter);
-                    amount = parseAmount(csvRecord.get(2));
-                } catch (DateTimeParseException | NumberFormatException ex) {
-                    throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
-                }
-
-                if (amount.stripTrailingZeros().scale() > 2 || amount.abs().compareTo(Consts.MAX_AMOUNT) > 0) {
-                    throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
-                }
-
-                Transaction transaction = Transaction.createTransaction(concept, date, amount);
-                transaction.setCategory(uncategorized);
-                transactions.add(transaction);
             }
 
             if (!headersFound) {
@@ -153,16 +129,7 @@ public class ImportsService {
         }
 
         applyRules(transactions, false);
-
-        String warning = null;
-
-        try {
-            classificationService.classifyTransactions(transactions);
-        } catch (ClassificationException e) {
-            log.warn("Machine Learning classification failed: {}", e.getMessage());
-            warning = Consts.CLASSIFICATION_WARNING;
-        }
-
+        String warning = applyMachineLearning(transactions);
         String filename = file.getOriginalFilename();
 
         if (filename.length() > Consts.MAX_STRING_LENGTH) {
@@ -185,6 +152,18 @@ public class ImportsService {
         ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
 
         return ImportResponseDto.from(savedImport, savedTransactions, false, warning);
+    }
+
+    private String applyMachineLearning(List<Transaction> transactions) {
+        Set<Long> selectedCategoryIds = new HashSet<>(categoriesService.getSelectedCategories());
+
+        try {
+            classificationService.classifyTransactions(transactions, selectedCategoryIds);
+            return null;
+        } catch (ClassificationException e) {
+            log.warn("Machine Learning classification failed: {}", e.getMessage());
+            return Consts.CLASSIFICATION_WARNING;
+        }
     }
 
     @Transactional
@@ -270,6 +249,33 @@ public class ImportsService {
         return true;
     }
 
+    private Transaction parseTransaction(CSVRecord csvRecord, DateTimeFormatter formatter, Category uncategorized) {
+        String concept = csvRecord.get(0).trim();
+
+        if (concept.length() > Consts.MAX_STRING_LENGTH) {
+            concept = concept.substring(0, Consts.MAX_STRING_LENGTH);
+        }
+
+        LocalDate date;
+        BigDecimal amount;
+
+        try {
+            date = LocalDate.parse(csvRecord.get(1).trim(), formatter);
+            amount = parseAmount(csvRecord.get(2));
+        } catch (DateTimeParseException | NumberFormatException ex) {
+            throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
+        }
+
+        if (amount.stripTrailingZeros().scale() > 2 || amount.abs().compareTo(Consts.MAX_AMOUNT) > 0) {
+            throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
+        }
+
+        Transaction transaction = Transaction.createTransaction(concept, date, amount);
+        transaction.setCategory(uncategorized);
+
+        return transaction;
+    }
+
     private BigDecimal parseAmount(String value) {
         String amount = value.trim();
 
@@ -301,28 +307,30 @@ public class ImportsService {
             }
 
             ruleEngine.findMatchingRule(transaction, ruleSet.rules(), ruleSet.conditionsByRuleId())
-                        .ifPresent(rule -> {
-                            if (registerChanges) {
-                                Long previousCategoryId = transaction.getCategory() != null ? transaction.getCategory().getId() : null;
-
-                                if (Objects.equals(previousCategoryId, rule.getCategory().getId()) && transaction.getClassificationSource() == ClassificationSource.RULE) {
-                                    return;
-                                }
-
-                                changes.add(RuleApplicationChange.builder()
-                                                                    .user(transaction.getImportFile().getUser())
-                                                                    .transaction(transaction)
-                                                                    .previousCategory(transaction.getCategory())
-                                                                    .previousClassificationSource(transaction.getClassificationSource())
-                                                                    .build());
-                            }
-
-                            transaction.setCategory(rule.getCategory());
-                            transaction.setClassificationSource(ClassificationSource.RULE);
-                        });
+                        .ifPresent(rule -> applyRule(transaction, rule, registerChanges, changes));
         }
 
         return changes;
+    }
+
+    private void applyRule(Transaction transaction, Rule rule, boolean registerChanges, List<RuleApplicationChange> changes) {
+        if (registerChanges) {
+            Long previousCategoryId = transaction.getCategory() != null ? transaction.getCategory().getId() : null;
+
+            if (Objects.equals(previousCategoryId, rule.getCategory().getId()) && transaction.getClassificationSource() == ClassificationSource.RULE) {
+                return;
+            }
+
+            changes.add(RuleApplicationChange.builder()
+                                            .user(transaction.getImportFile().getUser())
+                                            .transaction(transaction)
+                                            .previousCategory(transaction.getCategory())
+                                            .previousClassificationSource(transaction.getClassificationSource())
+                                            .build());
+        }
+
+        transaction.setCategory(rule.getCategory());
+        transaction.setClassificationSource(ClassificationSource.RULE);
     }
 
     @Transactional
