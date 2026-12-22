@@ -340,7 +340,12 @@ public class ImportsService {
         Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(categoryId, categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
 
         transaction.setCategory(category);
-        transaction.setClassificationSource(ClassificationSource.MANUAL);
+        
+        if (category.isUncategorized()) {
+            transaction.setClassificationSource(ClassificationSource.UNCATEGORIZED);
+        } else {
+            transaction.setClassificationSource(ClassificationSource.MANUAL);
+        }
 
         ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
     }

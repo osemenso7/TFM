@@ -27,4 +27,8 @@ public class Category {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = Consts.USER_ID)
     private User user;
+
+    public boolean isUncategorized() {
+        return isGlobal && Consts.UNCATEGORIZED.equals(name);
+    }
 }

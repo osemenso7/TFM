@@ -84,11 +84,13 @@ const useCategories = (token) => {
         }
     };
 
-    const globalCategories = categories.filter((category) => category.isGlobal);
+    const uncategorizedCategory = categories.find((category) => category.isGlobal && category.name === 'Sin categorizar');
+    const globalCategories = categories.filter((category) => category.isGlobal && category.id !== uncategorizedCategory?.id);
     const userCategories = categories.filter((category) => !category.isGlobal);
 
     return { 
         categories,
+        uncategorizedCategory,
         globalCategories,
         userCategories,
         savedCategories,

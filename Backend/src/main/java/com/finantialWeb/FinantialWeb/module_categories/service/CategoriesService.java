@@ -52,10 +52,12 @@ public class CategoriesService {
 
     public List<Long> getSelectedCategories() {
         Long userId = getAuthenticatedUser().getId();
+        Long uncategorizedId = getUncategorizedCategory().getId();
 
         return usercategoryRepository.findById_UserId(userId)
                                             .stream()
                                             .map(userCategory -> userCategory.getId().getCategoryId())
+                                            .filter(categoryId -> !categoryId.equals(uncategorizedId))
                                             .toList();
     }
 
@@ -75,6 +77,7 @@ public class CategoriesService {
         }
 
         Set<Long> selectedCategoriesIds = new HashSet<>(categoryIds);
+        selectedCategoriesIds.remove(getUncategorizedCategory().getId());
         Set<Long> availableCategoryIds = categoryRepository.findByIsGlobalTrueOrUser_IdOrderByIdAsc(userId)
                                                                 .stream()
                                                                 .map(category -> category.getId())
@@ -148,5 +151,9 @@ public class CategoriesService {
         String username = authentication.getName();
 
         return usersService.findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
+    }
+
+    private Category getUncategorizedCategory() {
+        return categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
     }
 }

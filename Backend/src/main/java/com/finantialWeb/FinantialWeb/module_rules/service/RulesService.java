@@ -86,8 +86,7 @@ public class RulesService {
             throw new InvalidRuleException(ExceptionsRules.INVALID_RULE);
         }
 
-        Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(ruleRequestDto.getCategoryId(), ruleRequestDto.getCategoryId(), user.getId())
-                                                .orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+        Category category = getValidTargetCategory(ruleRequestDto.getCategoryId(), user.getId());
 
         validateConditions(ruleRequestDto.getConditions());
 
@@ -125,8 +124,7 @@ public class RulesService {
         User user = getAuthenticatedUser();
 
         Rule rule = ruleRepository.findByIdAndUser_Id(ruleId, user.getId()).orElseThrow(() -> new InvalidRuleException(ExceptionsRules.RULE_NOT_FOUND));
-        Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(ruleRequestDto.getCategoryId(), ruleRequestDto.getCategoryId(), user.getId())
-                                                .orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+        Category category = getValidTargetCategory(ruleRequestDto.getCategoryId(), user.getId());
 
         validateConditions(ruleRequestDto.getConditions());
 
@@ -178,6 +176,16 @@ public class RulesService {
         }
 
         rules.forEach(rule -> rule.setEnabled(enabledRuleIds.contains(rule.getId())));
+    }
+
+    private Category getValidTargetCategory(Long categoryId, Long userId) {
+        Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(categoryId, categoryId, userId).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+
+        if (category.isUncategorized()) {
+            throw new InvalidCategoryException(ExceptionsCategories.INVALID_TARGET_CATEGORY);
+        }
+
+        return category;
     }
 
     private void validateConditions(List<RuleConditionRequestDto> conditions) {

@@ -19,7 +19,7 @@ const Sketch = () => {
 
     const { token } = useAuth();
 
-    const { categories, globalCategories, userCategories, savedCategories, processingCategories, errorCategories, handleCreateCategory, handleDeleteCategory } = useCategories(token);
+    const { categories, uncategorizedCategory, globalCategories, userCategories, savedCategories, processingCategories, errorCategories, handleCreateCategory, handleDeleteCategory } = useCategories(token);
     const { categoriesMarked, categoriesReady, handleCategoriesSelected } = useCategoriesMarked(savedCategories);
 
     const { rules, processingRules, errorRules, errorRuleForm, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules, handleRefreshRules, handleClearRuleFormError, handleSyncEnabledRules } = useRules(token);
@@ -38,6 +38,9 @@ const Sketch = () => {
     const canSaveRules = rulesReady && rulesChanged && !processing;
     const canApplyRules = !!importData && categoriesReady && rulesReady && !rulesChanged && rulesMarked.length > 0 && !processing;
     const canUndoRules = !!importData?.canUndoRules && !processing;
+
+    const visibleCategoryIds = uncategorizedCategory ? [...categoriesMarked, uncategorizedCategory.id] : categoriesMarked;
+    const ruleCategories = categories.filter((category) => category.id !== uncategorizedCategory?.id);
 
     return (
         <div className="sketch">
@@ -61,7 +64,7 @@ const Sketch = () => {
                     <SketchTable
                         processing={processing || !categoriesReady}
                         categories={categories}
-                        categoriesMarked={categoriesMarked}
+                        categoriesMarked={visibleCategoryIds}
                         importData={importData}
                         errorImport={errorImport}
                         handleUpdateTransactionCategory={handleUpdateTransactionCategory}
@@ -90,7 +93,7 @@ const Sketch = () => {
                         errorSaveRules={errorSaveRules}
                         rules={rules}
                         rulesMarked={rulesMarked}
-                        categories={categories}
+                        categories={ruleCategories}
                         handleRulesSelected={handleRulesSelected}
                         handleCreateRule={handleCreateRule}
                         handleUpdateRule={handleUpdateRule}
