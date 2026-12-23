@@ -34,21 +34,14 @@ public class ImportsController {
     private final ImportsService importsService;
 
     @Operation(
-        operationId = "getAllImports",
-        description = "Obtener las importaciones del usuario",
+        operationId = "getAllImports", 
+        description = "Obtener las importaciones del usuario", 
         summary = "Recupera el listado de importaciones del usuario autenticado."
     )
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200",
-                    description = "Imports retrieved successfully",
-                    content = @Content(
-                            mediaType = "application/json",
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = ImportSummaryDto.class)))),
-            @ApiResponse(responseCode = "401",
-                    description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
-            @ApiResponse(responseCode = "500",
-                    description = "Internal server error")
+            @ApiResponse(responseCode = "200", description = "Imports retrieved successfully", content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = ImportSummaryDto.class)))),
+            @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping()
     public ResponseEntity<List<ImportSummaryDto>> getAllImports() {
@@ -58,27 +51,18 @@ public class ImportsController {
     }
 
     @Operation(
-        operationId = "getLatestImport",
-        description = "Obtener la última importación del usuario",
+        operationId = "getLatestImport", 
+        description = "Obtener la última importación del usuario", 
         summary = "Recupera la última importación y sus transacciones."
     )
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200",
-                    description = "Import retrieved successfully",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = ImportResponseDto.class))),
-            @ApiResponse(responseCode = "204",
-                    description = "No imports found",
-                    content = @Content),
-            @ApiResponse(responseCode = "401",
-                    description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
-            @ApiResponse(responseCode = "500",
-                    description = "Internal server error")
+            @ApiResponse(responseCode = "200", description = "Import retrieved successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ImportResponseDto.class))),
+            @ApiResponse(responseCode = "204", description = "No imports found", content = @Content),
+            @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping("/latest")
     public ResponseEntity<ImportResponseDto> getLatestImport() {
-
         ImportResponseDto response = importsService.getLatestImport();
 
         if (response == null) {
@@ -89,22 +73,15 @@ public class ImportsController {
     }
 
     @Operation(
-        operationId = "getImport",
-        description = "Obtener una importación del usuario",
+        operationId = "getImport", 
+        description = "Obtener una importación del usuario", 
         summary = "Recupera una importación concreta y sus transacciones."
     )
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200",
-                    description = "Import retrieved successfully",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = ImportResponseDto.class))),
-            @ApiResponse(responseCode = "400",
-                    description = ExceptionsImports.IMPORT_NOT_FOUND),
-            @ApiResponse(responseCode = "401",
-                    description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
-            @ApiResponse(responseCode = "500",
-                    description = "Internal server error")
+            @ApiResponse(responseCode = "200", description = "Import retrieved successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ImportResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = ExceptionsImports.IMPORT_NOT_FOUND),
+            @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping("/{importId}")
     public ResponseEntity<ImportResponseDto> getImport(@PathVariable Long importId) {
@@ -114,32 +91,26 @@ public class ImportsController {
     }
 
     @Operation(
-        operationId = "importCsv",
-        description = "Importar movimientos bancarios",
-        summary = "Recibe un archivo CSV de CaixaBank y procesa sus movimientos.")
+        operationId = "importFile", 
+        description = "Importar movimientos bancarios", 
+        summary = "Recibe un archivo bancario y procesa sus movimientos según el banco seleccionado."
+    )
     @ApiResponses(value = {
-        @ApiResponse(
-            responseCode = "200",
-            description = "File processed successfully",
-            content = @Content(
-                mediaType = "application/json",
-                schema = @Schema(implementation = ImportResponseDto.class)
-            )
-        ),
-        @ApiResponse(responseCode = "400", description = ExceptionsImports.INVALID_FILE),
-        @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
-        @ApiResponse(responseCode = "500",description = "Internal server error")
+            @ApiResponse(responseCode = "200", description = "File processed successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ImportResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = ExceptionsImports.INVALID_FILE + " / " + ExceptionsImports.UNSUPPORTED_BANK),
+            @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ImportResponseDto> importCsv(@RequestParam("file") MultipartFile file) throws IOException {
-        ImportResponseDto response = importsService.importCsv(file);
+    public ResponseEntity<ImportResponseDto> importFile(@RequestParam("file") MultipartFile file, @RequestParam("bank") String bank) throws IOException {
+        ImportResponseDto response = importsService.importFile(file, bank);
 
         return ResponseEntity.ok(response);
     }
 
     @Operation(
-        operationId = "updateTransactionCategory",
-        description = "Actualizar la categoría de una transacción",
+        operationId = "updateTransactionCategory", 
+        description = "Actualizar la categoría de una transacción", 
         summary = "Modifica la categoría de una transacción del usuario autenticado."
     )
     @ApiResponses(value = {
@@ -149,29 +120,23 @@ public class ImportsController {
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PatchMapping("/transactions/{transactionId}/category")
-    public ResponseEntity<Void> updateTransactionCategory(@PathVariable Long transactionId, @Valid @RequestBody UpdateTransactionCategoryDto updateTransactionCategoryDto) {
+    public ResponseEntity<Void> updateTransactionCategory(@PathVariable Long transactionId,
+            @Valid @RequestBody UpdateTransactionCategoryDto updateTransactionCategoryDto) {
         importsService.updateTransactionCategory(transactionId, updateTransactionCategoryDto.getCategoryId());
 
         return ResponseEntity.noContent().build();
     }
 
     @Operation(
-        operationId = "applyManualRules",
+        operationId = "applyManualRules", 
         description = "Aplicar reglas de categorización",
         summary = "Aplica las reglas activas del usuario sobre los movimientos financieros de una importación."
     )
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200",
-                    description = "Rules applied successfully",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = ImportResponseDto.class))),
-            @ApiResponse(responseCode = "400",
-                    description = ExceptionsImports.IMPORT_NOT_FOUND),
-            @ApiResponse(responseCode = "401",
-                    description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
-            @ApiResponse(responseCode = "500",
-                    description = "Internal server error")
+            @ApiResponse(responseCode = "200", description = "Rules applied successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ImportResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = ExceptionsImports.IMPORT_NOT_FOUND),
+            @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PostMapping("/{importId}/rules/apply")
     public ResponseEntity<ImportResponseDto> applyManualRules(@PathVariable Long importId) {
@@ -181,22 +146,16 @@ public class ImportsController {
     }
 
     @Operation(
-        operationId = "undoManualRules",
-        description = "Revertir la aplicación de reglas de categorización",
+        operationId = "undoManualRules", 
+        description = "Revertir la aplicación de reglas de categorización", 
         summary = "Revierte los cambios producidos por la última aplicación manual de reglas sobre una importación."
     )
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200",
-                    description = "Rule changes reverted successfully",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = ImportResponseDto.class))),
-            @ApiResponse(responseCode = "400",
-                    description = ExceptionsImports.IMPORT_NOT_FOUND + " / " + ExceptionsImports.NO_RULE_CHANGES),
-            @ApiResponse(responseCode = "401",
-                    description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
-            @ApiResponse(responseCode = "500",
-                    description = "Internal server error")
+            @ApiResponse(responseCode = "200", description = "Rule changes reverted successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ImportResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = ExceptionsImports.IMPORT_NOT_FOUND + " / "
+                    + ExceptionsImports.NO_RULE_CHANGES),
+            @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PostMapping("/{importId}/rules/undo")
     public ResponseEntity<ImportResponseDto> undoManualRules(@PathVariable Long importId) {
@@ -206,25 +165,20 @@ public class ImportsController {
     }
 
     @Operation(
-        operationId = "deleteImport",
-        description = "Eliminar una importación",
+        operationId = "deleteImport", 
+        description = "Eliminar una importación", 
         summary = "Elimina una importación del usuario autenticado y sus transacciones."
-        )
-        @ApiResponses(value = {
-                @ApiResponse(responseCode = "204",
-                        description = "Import deleted successfully",
-                        content = @Content),
-                @ApiResponse(responseCode = "400",
-                        description = ExceptionsImports.IMPORT_NOT_FOUND),
-                @ApiResponse(responseCode = "401",
-                        description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
-                @ApiResponse(responseCode = "500",
-                        description = "Internal server error")
-        })
-        @DeleteMapping("/{importId}")
-        public ResponseEntity<Void> deleteImport(@PathVariable Long importId) {
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Import deleted successfully", content = @Content),
+            @ApiResponse(responseCode = "400", description = ExceptionsImports.IMPORT_NOT_FOUND),
+            @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
+    @DeleteMapping("/{importId}")
+    public ResponseEntity<Void> deleteImport(@PathVariable Long importId) {
         importsService.deleteImport(importId);
 
         return ResponseEntity.noContent().build();
-        }
+    }
 }

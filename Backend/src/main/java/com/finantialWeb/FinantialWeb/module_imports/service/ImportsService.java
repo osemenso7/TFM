@@ -1,21 +1,11 @@
 package com.finantialWeb.FinantialWeb.module_imports.service;
 
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVParser;
-import org.apache.commons.csv.CSVRecord;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -38,6 +28,7 @@ import com.finantialWeb.FinantialWeb.module_imports.data.model.ClassificationSou
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Import;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.RuleApplicationChange;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Transaction;
+import com.finantialWeb.FinantialWeb.module_imports.parser.BankImportParser;
 import com.finantialWeb.FinantialWeb.module_imports.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.ExceptionsImports;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.InvalidImportException;
@@ -50,7 +41,6 @@ import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.UserNotFoundException;
 
-import io.micrometer.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -68,6 +58,7 @@ public class ImportsService {
     private final RulesService rulesService;
     private final RuleEngine ruleEngine;
     private final ClassificationService classificationService;
+    private final List<BankImportParser> bankImportParsers;
 
     @Transactional(readOnly = true)
     public List<ImportSummaryDto> getAllImports() {
@@ -100,61 +91,30 @@ public class ImportsService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ImportResponseDto importCsv(MultipartFile file) throws IOException {
-        validateFile(file);
+    public ImportResponseDto importFile(MultipartFile file, String bank) throws IOException {
         User user = getAuthenticatedUser();
+        BankImportParser parser = getBankImportParser(bank);
+        List<Transaction> transactions = parser.parse(file);
+        Category uncategorized = categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
 
-        // Parse and validate all transactions before persisting them to the database.
-        List<Transaction> transactions = new ArrayList<>();
-
-        try (
-            InputStreamReader reader = new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8);
-            CSVParser parser = CSVFormat.DEFAULT.builder()
-                                                    .setDelimiter(';')
-                                                    .get()
-                                                    .parse(reader)
-            )
-        {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
-            Category uncategorized = categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
-            boolean headersFound = false;
-
-            for (CSVRecord csvRecord : parser) {
-
-                if (!headersFound) {
-                    headersFound = isCsvHeader(csvRecord);
-                    continue;
-                }
-
-                if (validateCsvRow(csvRecord)) {
-                    if (transactions.size() >= Consts.MAX_TRANSACTIONS) {
-                        throw new InvalidImportException(ExceptionsImports.INVALID_FILE);
-                    }
-
-                    transactions.add(parseTransaction(csvRecord, formatter, uncategorized));
-                }
-            }
-
-            if (!headersFound) {
-                throw new InvalidImportException(ExceptionsImports.INVALID_HEADERS);
-            }
-        }
-
-        if (transactions.isEmpty()) {
-            throw new InvalidImportException(ExceptionsImports.EMPTY_FILE);
-        }
-
+        transactions.forEach(transaction -> transaction.setCategory(uncategorized));
         applyRules(transactions, false);
         String warning = applyMachineLearning(transactions);
+
         String filename = file.getOriginalFilename();
+        int extensionIndex = filename.lastIndexOf('.');
+
+        if (extensionIndex > 0) {
+            filename = filename.substring(0, extensionIndex);
+        }
 
         if (filename.length() > Consts.MAX_STRING_LENGTH) {
-            filename = filename.substring(0, Consts.MAX_STRING_LENGTH - 4) + ".csv";
+            filename = filename.substring(0, Consts.MAX_STRING_LENGTH);
         }
 
         Import importFile = Import.builder()
                                     .filename(filename)
-                                    .bank("CAIXABANK")
+                                    .bank(parser.getBank())
                                     .user(user)
                                     .importedAt(OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.SECONDS))
                                     .build();
@@ -162,7 +122,7 @@ public class ImportsService {
         Import savedImport = importRepository.save(importFile);
 
         // Associate generated import to each transaction and save them
-        transactions.forEach(transaction ->transaction.setImportFile(savedImport));
+        transactions.forEach(transaction -> transaction.setImportFile(savedImport));
         List<Transaction> savedTransactions = transactionRepository.saveAll(transactions);
 
         ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
@@ -244,88 +204,10 @@ public class ImportsService {
         importRepository.delete(importFile);
     }
 
-    private void validateFile(MultipartFile file) {
-        if (file.isEmpty()) {
-            throw new InvalidImportException(ExceptionsImports.EMPTY_FILE);
-        }
-
-        if ((file.getOriginalFilename() == null) || !file.getOriginalFilename().toLowerCase(Locale.ROOT).endsWith(".csv")) {
-            throw new InvalidImportException(ExceptionsImports.INVALID_FILE);
-        }
-    }
-
-    private boolean isCsvHeader(CSVRecord csvRecord) {
-        return csvRecord.size() >= 3
-                && (csvRecord.get(0).trim().equalsIgnoreCase("Concepto")
-                    || csvRecord.get(0).trim().equalsIgnoreCase("Concepte"))
-                && (csvRecord.get(1).trim().equalsIgnoreCase("Fecha")
-                    || csvRecord.get(1).trim().equalsIgnoreCase("Data")
-                    || csvRecord.get(1).trim().equalsIgnoreCase("F. Operativa"))
-                && (csvRecord.get(2).trim().equalsIgnoreCase("Importe")
-                    || csvRecord.get(2).trim().equalsIgnoreCase("Import"));
-    }
-
-    private boolean validateCsvRow(CSVRecord csvRecord) {
-        // Ignore empty rows
-        if (csvRecord.stream().allMatch(StringUtils::isBlank)) {
-            return false;
-        }
-
-        // Validate transaction structure
-        if (csvRecord.size() < 3) {
-            throw new InvalidImportException(ExceptionsImports.INVALID_FILE);
-        }
-
-        // Validate required transaction fields
-        if (csvRecord.stream().limit(3).anyMatch(StringUtils::isBlank)) {
-            throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
-        }
-
-        return true;
-    }
-
-    private Transaction parseTransaction(CSVRecord csvRecord, DateTimeFormatter formatter, Category uncategorized) {
-        String concept = csvRecord.get(0).trim();
-
-        if (concept.length() > Consts.MAX_STRING_LENGTH) {
-            concept = concept.substring(0, Consts.MAX_STRING_LENGTH);
-        }
-
-        LocalDate date;
-        BigDecimal amount;
-
-        try {
-            date = LocalDate.parse(csvRecord.get(1).trim(), formatter);
-            amount = parseAmount(csvRecord.get(2));
-        } catch (DateTimeParseException | NumberFormatException ex) {
-            throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
-        }
-
-        if (amount.stripTrailingZeros().scale() > 2 || amount.abs().compareTo(Consts.MAX_AMOUNT) > 0) {
-            throw new InvalidImportException(ExceptionsImports.INVALID_VALUE);
-        }
-
-        Transaction transaction = Transaction.createTransaction(concept, date, amount);
-        transaction.setCategory(uncategorized);
-
-        return transaction;
-    }
-
-    private BigDecimal parseAmount(String value) {
-        String amount = value.trim();
-
-        if (amount.endsWith("EUR")) {
-            amount = amount.substring(0, amount.length() - 3).trim();
-        }
-
-        // Validate and normalize Spanish number format
-        if (amount.matches("[+-]?(\\d+|\\d{1,3}(\\.\\d{3})+),\\d{1,2}")) {
-            amount = amount.replace(".", "").replace(",", ".");
-        } else if (!amount.matches("[+-]?\\d+(\\.\\d{1,2})?")) {
-            throw new NumberFormatException();
-        }
-
-        return new BigDecimal(amount);
+    private BankImportParser getBankImportParser(String bank) {
+        return bankImportParsers.stream()
+                                    .filter(parser -> parser.getBank().equalsIgnoreCase(bank))
+                                    .findFirst().orElseThrow(() -> new InvalidImportException(ExceptionsImports.UNSUPPORTED_BANK));
     }
 
     private List<RuleApplicationChange> applyRules(List<Transaction> transactions, boolean registerChanges) {

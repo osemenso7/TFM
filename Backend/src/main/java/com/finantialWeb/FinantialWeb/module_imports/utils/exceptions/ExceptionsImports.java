@@ -14,4 +14,5 @@ public class ExceptionsImports {
     public static final String TRANSACTION_NOT_FOUND = "Transacción no encontrada";
     public static final String IMPORT_NOT_FOUND = "Importación no encontrada";
     public static final String NO_RULE_CHANGES = "No hay cambios de reglas que revertir";
+    public static final String UNSUPPORTED_BANK = "Banco no soportado";
 }

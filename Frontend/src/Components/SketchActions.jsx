@@ -1,7 +1,9 @@
+import { useState, useRef, useEffect } from 'react';
 import '../Styles/SketchActions.css';
 
 const SketchActions = ({
     processing,
+    supportedBanks,
     imports,
     selectedImportId,
     canSave,
@@ -14,6 +16,28 @@ const SketchActions = ({
     handleSave,
     handleDeleteImport
 }) => {
+
+    const [banksMenuOpen, setBanksMenuOpen] = useState(false);
+    const banksMenuRef = useRef(null);
+
+    const handleBankSelected = (bank) => {
+        setBanksMenuOpen(false);
+        handleImport(bank);
+    };
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (banksMenuRef.current && !banksMenuRef.current.contains(event.target)) {
+                setBanksMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
 
     return (
         <div className="workspace__actions">
@@ -34,9 +58,21 @@ const SketchActions = ({
                     ))}
                 </select>
 
-                <button type="button" className="buttons__import" onClick={handleImport} disabled={processing}>
-                    <span className="buttons__text">Importar</span>
-                </button>
+                <div className="importContainer__buttons" ref={banksMenuRef}>
+                    <button type="button" className="buttons__import" onClick={() => setBanksMenuOpen(!banksMenuOpen)} disabled={processing}>
+                        <span className="buttons__text">Importar</span>
+                    </button>
+
+                    {banksMenuOpen && !processing && (
+                        <div className="buttons__banksMenu">
+                            {supportedBanks.map((bank) => (
+                                <button key={bank.id} type="button" className="banksMenu__option" onClick={() => handleBankSelected(bank.id)}>
+                                    {bank.name}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
 
                 <button type="button" className="buttons__save" onClick={handleSave} disabled={!canSave}>
                     <span className="buttons__text">Guardar</span>

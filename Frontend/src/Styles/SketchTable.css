@@ -60,7 +60,7 @@
     -webkit-text-stroke: 1px;
 }
 
-.categoryRow__btnToggle[aria-expanded="true"] .dataToggle__arrow {
+.categoryRow__btnToggle[aria-expanded="true"] .btnToggle__arrow  {
     transform: rotate(90deg);
 }
 

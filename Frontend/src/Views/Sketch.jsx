@@ -25,7 +25,7 @@ const Sketch = () => {
     const { rules, processingRules, errorRules, errorRuleForm, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules, handleRefreshRules, handleClearRuleFormError, handleSyncEnabledRules } = useRules(token);
     const { rulesMarked, rulesReady, rulesChanged, handleRulesSelected } = useRulesMarked(rules);
 
-    const { fileInputRef, imports, importData, processingImport, errorImport, 
+    const { fileInputRef, supportedBanks, imports, importData, processingImport, errorImport, 
             handleSelectImport, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory, handleApplyManualRules, handleUndoManualRules, handleDeleteImport } = useImport(token);
     const { processingSave, errorSave, errorSaveRules, handleSave, handleSaveOnlyRules  } = useSave(token, categoriesMarked, rulesMarked, categoriesReady, rulesReady, handleSyncEnabledRules);
 
@@ -71,6 +71,7 @@ const Sketch = () => {
                 <div className="workspace__management">
                     <SketchActions
                         processing={processing}
+                        supportedBanks={supportedBanks}
                         imports={imports}
                         selectedImportId={importData?.id}
                         fileInputRef={fileInputRef}

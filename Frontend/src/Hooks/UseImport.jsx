@@ -1,7 +1,12 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { requestImportCsv, requestAllImports, requestLatestImport, requestImport, requestUpdateTransactionCategory, requestApplyManualRules, requestUndoManualRules, requestDeleteImport } from '../Services/ImportService';
+import { requestImportFile, requestAllImports, requestLatestImport, requestImport, requestUpdateTransactionCategory, requestApplyManualRules, requestUndoManualRules, requestDeleteImport } from '../Services/ImportService';
 import { ImportContext } from '../Context/ImportContext';
 import useTemporaryMessage from './UseTemporaryMessage';
+
+const SUPPORTED_BANKS = [
+    { id: 'CAIXABANK', name: 'CaixaBank' },
+    { id: 'SABADELL', name: 'Sabadell' }
+]
 
 const useImport = (token) => {
 
@@ -12,6 +17,7 @@ const useImport = (token) => {
     }
 
     const fileInputRef = useRef(null);
+    const selectedBankRef = useRef(null);
     const { imports, setImports, importData, setImportData, setExpandedCategories } = context;
     const [processingImport, setProcessingImport] = useState(false);
     const [errorImport, setErrorImport] = useTemporaryMessage();
@@ -56,23 +62,22 @@ const useImport = (token) => {
         }
     };
 
-    const handleImport = () => {
+    const handleImport = (bank) => {
+        selectedBankRef.current = bank;
         fileInputRef.current.click();
     };
 
     const handleFileSelected = async (event) => {
+        const file = event.target.files?.[0];
+        const bank = selectedBankRef.current;
+
+        if (!file || !bank) return;
+
         setErrorImport('');
         setProcessingImport(true);
 
-        const file = event.target.files?.[0];
-
-        if (!file) {
-            setProcessingImport(false);
-            return;
-        }
-
         try {
-            const data = await requestImportCsv(file, token);
+            const data = await requestImportFile(file, bank, token);
             setImportData(data);
             setExpandedCategories([]);
 
@@ -84,6 +89,7 @@ const useImport = (token) => {
             setErrorImport(error.message || 'Archivo no válido');
         } finally {
             setProcessingImport(false);
+            selectedBankRef.current = null;
             event.target.value = '';
         }
     };
@@ -168,6 +174,7 @@ const useImport = (token) => {
 
     return { 
         fileInputRef,
+        supportedBanks: SUPPORTED_BANKS,
         imports: imports ?? [],
         importData,
         processingImport,

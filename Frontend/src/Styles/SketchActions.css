@@ -13,7 +13,8 @@
     gap: 1.5rem;
 }
 
-.actions__buttons > button {
+.actions__buttons > button, 
+.importContainer__buttons > button {
     height: 2rem;
     width: 6rem;
     flex-shrink: 0;
@@ -35,13 +36,24 @@
     text-align: center;
 }
 
+.actions__buttons > select:focus {
+    outline: none;
+}
+
 .actions__buttons > select > option {
     background-color: white;
     color: black;
 }
 
-.actions__buttons > button:hover, select:hover {
+.actions__buttons > button:hover,
+.actions__buttons > select:hover,
+.importContainer__buttons > button:hover {
     background-color: rgb(81, 177, 86);
+}
+
+.actions__buttons > button:active,
+.importContainer__buttons > button:active {
+    background-color: rgb(102, 224, 108);
 }
 
 .actions__buttons > .buttons__delete {
@@ -56,11 +68,40 @@
     background-color: rgb(224, 102, 102);
 }
 
-.actions__buttons > button:active {
-    background-color: rgb(102, 224, 108);
-}
-
-.actions__buttons > button:disabled {
+.actions__buttons > button:disabled,
+.actions__buttons > select:disabled,
+.importContainer__buttons > button:disabled {
     opacity: 0.3;
     cursor: default;
+}
+
+.importContainer__buttons {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.buttons__banksMenu {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    width: 100%;
+    background-color: white;
+    border: 1px solid rgb(210, 210, 210);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    border-radius: 8px;
+    box-sizing: border-box;
+    overflow: hidden;
+    z-index: 10;
+}
+
+.banksMenu__option {
+    display: block;
+    width: 100%;
+    min-height: 2rem;
+    background-color: white;
+    color: black;
+    border: none;
+}
+
+.banksMenu__option:hover {
+    background-color: rgb(235, 235, 235);
 }

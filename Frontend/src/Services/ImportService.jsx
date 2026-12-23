@@ -1,8 +1,9 @@
 const API_URL = 'http://localhost:8081/finantialweb/imports';
 
-export const requestImportCsv = async (file, token) => {
+export const requestImportFile  = async (file, bank, token) => {
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('bank', bank);
 
     const response = await fetch(`${API_URL}`, {
         method: 'POST',
