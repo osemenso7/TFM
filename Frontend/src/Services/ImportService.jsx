@@ -21,9 +21,28 @@ export const requestImportCsv = async (file, token) => {
     return await response.json();
 };
 
+export const requestAllImports = async (token) => {
+    const response = await fetch(`${API_URL}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ targetMethod: 'GET' })
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(data?.message || 'Error al obtener las importaciones');
+    }
+
+    return data;
+};
+
 export const requestLatestImport = async (token) => {
 
-    const response = await fetch(`${API_URL}`, {
+    const response = await fetch(`${API_URL}/latest`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -40,6 +59,25 @@ export const requestLatestImport = async (token) => {
 
     if (!response.ok) {
         throw new Error(data?.message || 'Error al obtener la última importación');
+    }
+
+    return data;
+};
+
+export const requestImport = async (token, importId) => {
+    const response = await fetch(`${API_URL}/${importId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ targetMethod: 'GET' })
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(data?.message || 'Error al obtener la importación');
     }
 
     return data;

@@ -30,6 +30,7 @@ import com.finantialWeb.FinantialWeb.module_categories.utils.exceptions.InvalidC
 import com.finantialWeb.FinantialWeb.module_classification.service.ClassificationService;
 import com.finantialWeb.FinantialWeb.module_classification.utils.exceptions.ClassificationException;
 import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
+import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportSummaryDto;
 import com.finantialWeb.FinantialWeb.module_imports.data.ImportJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.RuleApplicationChangeJpaRepository;
 import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepository;
@@ -69,6 +70,16 @@ public class ImportsService {
     private final ClassificationService classificationService;
 
     @Transactional(readOnly = true)
+    public List<ImportSummaryDto> getAllImports() {
+        User user = getAuthenticatedUser();
+
+        return importRepository.findByUser_IdOrderByImportedAtDescIdDesc(user.getId())
+                                    .stream()
+                                    .map(ImportSummaryDto::from)
+                                    .toList();
+    }
+
+    @Transactional(readOnly = true)
     public ImportResponseDto getLatestImport() {
         User user = getAuthenticatedUser();
         Import importFile = importRepository.findFirstByUser_IdOrderByImportedAtDescIdDesc(user.getId()).orElse(null);
@@ -77,10 +88,15 @@ public class ImportsService {
             return null;
         }
 
-        List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
-        boolean canUndoRules = ruleApplicationChangeRepository.existsByUser_IdAndTransaction_ImportFile_Id(user.getId(), importFile.getId());
+        return buildImportResponse(importFile, user.getId());
+    }
 
-        return ImportResponseDto.from(importFile, transactions, canUndoRules, null);
+    @Transactional(readOnly = true)
+    public ImportResponseDto getImport(Long importId) {
+        User user = getAuthenticatedUser();
+        Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
+
+        return buildImportResponse(importFile, user.getId());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -154,18 +170,6 @@ public class ImportsService {
         return ImportResponseDto.from(savedImport, savedTransactions, false, warning);
     }
 
-    private String applyMachineLearning(List<Transaction> transactions) {
-        Set<Long> selectedCategoryIds = new HashSet<>(categoriesService.getSelectedCategories());
-
-        try {
-            classificationService.classifyTransactions(transactions, selectedCategoryIds);
-            return null;
-        } catch (ClassificationException e) {
-            log.warn("Machine Learning classification failed: {}", e.getMessage());
-            return Consts.CLASSIFICATION_WARNING;
-        }
-    }
-
     @Transactional
     public ImportResponseDto applyManualRules(Long importId) {
         User user = getAuthenticatedUser();
@@ -207,6 +211,23 @@ public class ImportsService {
         List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
 
         return ImportResponseDto.from(importFile, transactions, false, null);
+    }
+
+    @Transactional
+    public void updateTransactionCategory(Long transactionId, Long categoryId) {
+        User user = getAuthenticatedUser();
+        Transaction transaction = transactionRepository.findByIdAndImportFile_User_Id(transactionId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.TRANSACTION_NOT_FOUND));
+        Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(categoryId, categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+
+        transaction.setCategory(category);
+        
+        if (category.isUncategorized()) {
+            transaction.setClassificationSource(ClassificationSource.UNCATEGORIZED);
+        } else {
+            transaction.setClassificationSource(ClassificationSource.MANUAL);
+        }
+
+        ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
     }
 
     private void validateFile(MultipartFile file) {
@@ -333,21 +354,23 @@ public class ImportsService {
         transaction.setClassificationSource(ClassificationSource.RULE);
     }
 
-    @Transactional
-    public void updateTransactionCategory(Long transactionId, Long categoryId) {
-        User user = getAuthenticatedUser();
-        Transaction transaction = transactionRepository.findByIdAndImportFile_User_Id(transactionId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.TRANSACTION_NOT_FOUND));
-        Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(categoryId, categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+    private String applyMachineLearning(List<Transaction> transactions) {
+        Set<Long> selectedCategoryIds = new HashSet<>(categoriesService.getSelectedCategories());
 
-        transaction.setCategory(category);
-        
-        if (category.isUncategorized()) {
-            transaction.setClassificationSource(ClassificationSource.UNCATEGORIZED);
-        } else {
-            transaction.setClassificationSource(ClassificationSource.MANUAL);
+        try {
+            classificationService.classifyTransactions(transactions, selectedCategoryIds);
+            return null;
+        } catch (ClassificationException e) {
+            log.warn("Machine Learning classification failed: {}", e.getMessage());
+            return Consts.CLASSIFICATION_WARNING;
         }
+    }
 
-        ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
+    private ImportResponseDto buildImportResponse(Import importFile, Long userId) {
+        List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
+        boolean canUndoRules = ruleApplicationChangeRepository.existsByUser_IdAndTransaction_ImportFile_Id(userId, importFile.getId());
+
+        return ImportResponseDto.from(importFile, transactions, canUndoRules, null);
     }
 
     private User getAuthenticatedUser() {

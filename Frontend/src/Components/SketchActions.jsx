@@ -2,9 +2,12 @@ import '../Styles/SketchActions.css';
 
 const SketchActions = ({
     processing,
+    imports,
+    selectedImportId,
     canSave,
     errorSave,
     fileInputRef,
+    handleSelectImport,
     handleImport,
     handleFileSelected,
     handleSave,
@@ -18,6 +21,18 @@ const SketchActions = ({
             )}
 
             <div className="actions__buttons">
+                <select className="buttons__imports" value={selectedImportId ?? ''} onChange={(event) => handleSelectImport(Number(event.target.value))} disabled={processing || imports.length === 0}>
+                    <option value="" disabled>
+                        {imports.length === 0 ? 'Sin importaciones' : 'Seleccionar importación'}
+                    </option>
+
+                    {imports.map((importFile) => (
+                        <option key={importFile.id} value={importFile.id}>
+                            {importFile.filename}
+                        </option>
+                    ))}
+                </select>
+
                 <button type="button" className="buttons__export" onClick={handleExport} disabled={processing}>
                     <span className="buttons__text">Exportar</span>
                 </button>

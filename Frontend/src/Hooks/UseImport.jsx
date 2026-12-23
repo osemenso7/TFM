@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { requestImportCsv, requestLatestImport, requestUpdateTransactionCategory, requestApplyManualRules, requestUndoManualRules } from '../Services/ImportService';
+import { requestImportCsv, requestAllImports, requestLatestImport, requestImport, requestUpdateTransactionCategory, requestApplyManualRules, requestUndoManualRules } from '../Services/ImportService';
 import { ImportContext } from '../Context/ImportContext';
 import useTemporaryMessage from './UseTemporaryMessage';
 
@@ -12,21 +12,22 @@ const useImport = (token) => {
     }
 
     const fileInputRef = useRef(null);
-    const { importData, setImportData, setExpandedCategories } = context;
+    const { imports, setImports, importData, setImportData, setExpandedCategories } = context;
     const [processingImport, setProcessingImport] = useState(false);
     const [errorImport, setErrorImport] = useTemporaryMessage();
 
     useEffect(() => {
 
-        if (importData !== undefined) return;
+        if (!token || (imports !== undefined && importData !== undefined)) return;
 
-        const loadLatestImport = async () => {
+        const loadImports = async () => {
             setErrorImport('');
             setProcessingImport(true);
 
             try {
-                const data = await requestLatestImport(token);
-                setImportData(data);
+                const [importsData, latestImport] = await Promise.all([requestAllImports(token), requestLatestImport(token)]);
+                setImports(importsData);
+                setImportData(latestImport);
             } catch (error) {
                 setErrorImport(error.message);
             } finally {
@@ -34,9 +35,26 @@ const useImport = (token) => {
             }
         };
 
-        loadLatestImport();
+        loadImports();
 
-    }, [token, importData, setImportData]);
+    }, [token, imports, importData, setImports, setImportData]);
+
+    const handleSelectImport = async (importId) => {
+        if (importId === importData?.id) return;
+
+        setErrorImport('');
+        setProcessingImport(true);
+
+        try {
+            const data = await requestImport(token, importId);
+            setImportData(data);
+            setExpandedCategories([]);
+        } catch (error) {
+            setErrorImport(error.message);
+        } finally {
+            setProcessingImport(false);
+        }
+    };
 
     const handleImport = () => {
         fileInputRef.current.click();
@@ -57,6 +75,10 @@ const useImport = (token) => {
             const data = await requestImportCsv(file, token);
             setImportData(data);
             setExpandedCategories([]);
+
+            const importsData = await requestAllImports(token);
+            setImports(importsData);
+
             setErrorImport(data.warning ?? '');
         } catch (error) {
             setErrorImport(error.message || 'Archivo no válido');
@@ -67,7 +89,9 @@ const useImport = (token) => {
     };
 
     const handleRefreshImport = async () => {
-        const data = await requestLatestImport(token);
+        if (!importData) return;
+
+        const data = await requestImport(token, importData.id);
         setImportData(data);
     };
 
@@ -115,9 +139,11 @@ const useImport = (token) => {
 
     return { 
         fileInputRef,
+        imports: imports ?? [],
         importData,
         processingImport,
         errorImport,
+        handleSelectImport,
         handleImport,
         handleFileSelected,
         handleRefreshImport,

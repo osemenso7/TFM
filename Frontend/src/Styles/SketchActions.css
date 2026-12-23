@@ -23,7 +23,24 @@
     border: none;
 }
 
-.actions__buttons > button:hover {
+.actions__buttons > select {
+    height: 2rem;
+    width: 10rem;
+    padding: 0 0.5rem;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background-color: rgb(102, 224, 108);
+    color: white;
+    border: none;
+    text-align: center;
+}
+
+.actions__buttons > select > option {
+    background-color: white;
+    color: black;
+}
+
+.actions__buttons > button:hover, select:hover {
     background-color: rgb(81, 177, 86);
 }
 

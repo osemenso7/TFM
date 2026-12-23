@@ -1,6 +1,7 @@
 package com.finantialWeb.FinantialWeb.module_imports.controller;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -8,12 +9,14 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportResponseDto;
+import com.finantialWeb.FinantialWeb.module_imports.controller.model.ImportSummaryDto;
 import com.finantialWeb.FinantialWeb.module_imports.controller.model.UpdateTransactionCategoryDto;
 import com.finantialWeb.FinantialWeb.module_imports.service.ImportsService;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.ExceptionsImports;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -29,6 +32,30 @@ import lombok.RequiredArgsConstructor;
 public class ImportsController {
 
     private final ImportsService importsService;
+
+    @Operation(
+        operationId = "getAllImports",
+        description = "Obtener las importaciones del usuario",
+        summary = "Recupera el listado de importaciones del usuario autenticado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200",
+                    description = "Imports retrieved successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            array = @ArraySchema(
+                                    schema = @Schema(implementation = ImportSummaryDto.class)))),
+            @ApiResponse(responseCode = "401",
+                    description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500",
+                    description = "Internal server error")
+    })
+    @GetMapping()
+    public ResponseEntity<List<ImportSummaryDto>> getAllImports() {
+        List<ImportSummaryDto> response = importsService.getAllImports();
+
+        return ResponseEntity.ok(response);
+    }
 
     @Operation(
         operationId = "getLatestImport",
@@ -49,7 +76,7 @@ public class ImportsController {
             @ApiResponse(responseCode = "500",
                     description = "Internal server error")
     })
-    @GetMapping()
+    @GetMapping("/latest")
     public ResponseEntity<ImportResponseDto> getLatestImport() {
 
         ImportResponseDto response = importsService.getLatestImport();
@@ -62,7 +89,32 @@ public class ImportsController {
     }
 
     @Operation(
-        operationId = "getIimports",
+        operationId = "getImport",
+        description = "Obtener una importación del usuario",
+        summary = "Recupera una importación concreta y sus transacciones."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200",
+                    description = "Import retrieved successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ImportResponseDto.class))),
+            @ApiResponse(responseCode = "400",
+                    description = ExceptionsImports.IMPORT_NOT_FOUND),
+            @ApiResponse(responseCode = "401",
+                    description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+            @ApiResponse(responseCode = "500",
+                    description = "Internal server error")
+    })
+    @GetMapping("/{importId}")
+    public ResponseEntity<ImportResponseDto> getImport(@PathVariable Long importId) {
+        ImportResponseDto response = importsService.getImport(importId);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+        operationId = "importCsv",
         description = "Importar movimientos bancarios",
         summary = "Recibe un archivo CSV de CaixaBank y procesa sus movimientos.")
     @ApiResponses(value = {
