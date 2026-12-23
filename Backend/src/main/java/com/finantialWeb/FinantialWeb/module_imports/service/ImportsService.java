@@ -230,6 +230,20 @@ public class ImportsService {
         ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
     }
 
+    @Transactional
+    public void deleteImport(Long importId) {
+        User user = getAuthenticatedUser();
+        Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
+
+        ruleApplicationChangeRepository.deleteByUser_IdAndTransaction_ImportFile_Id(user.getId(), importId);
+        ruleApplicationChangeRepository.flush();
+
+        transactionRepository.deleteByImportFile_Id(importId);
+        transactionRepository.flush();
+
+        importRepository.delete(importFile);
+    }
+
     private void validateFile(MultipartFile file) {
         if (file.isEmpty()) {
             throw new InvalidImportException(ExceptionsImports.EMPTY_FILE);

@@ -15,4 +15,6 @@ public interface TransactionJpaRepository extends JpaRepository<Transaction, Lon
     List<Transaction> findByImportFile_Id(Long importId);
 
     List<Transaction> findByCategory_Id(Long categoryId);
+
+    void deleteByImportFile_Id(Long importId);
 }

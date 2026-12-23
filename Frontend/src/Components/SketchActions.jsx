@@ -5,13 +5,14 @@ const SketchActions = ({
     imports,
     selectedImportId,
     canSave,
+    canDeleteImport,
     errorSave,
     fileInputRef,
     handleSelectImport,
     handleImport,
     handleFileSelected,
     handleSave,
-    handleExport
+    handleDeleteImport
 }) => {
 
     return (
@@ -33,16 +34,16 @@ const SketchActions = ({
                     ))}
                 </select>
 
-                <button type="button" className="buttons__export" onClick={handleExport} disabled={processing}>
-                    <span className="buttons__text">Exportar</span>
-                </button>
-
                 <button type="button" className="buttons__import" onClick={handleImport} disabled={processing}>
                     <span className="buttons__text">Importar</span>
                 </button>
 
                 <button type="button" className="buttons__save" onClick={handleSave} disabled={!canSave}>
                     <span className="buttons__text">Guardar</span>
+                </button>
+
+                <button type="button" className="buttons__delete" onClick={handleDeleteImport} disabled={!canDeleteImport}>
+                    <span className="buttons__text">Eliminar</span>
                 </button>
             </div>
 

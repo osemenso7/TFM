@@ -14,4 +14,6 @@ public interface RuleApplicationChangeJpaRepository extends JpaRepository<RuleAp
     void deleteByUser_Id(Long userId);
 
     boolean existsByUser_IdAndTransaction_ImportFile_Id(Long userId, Long importId);
+
+    void deleteByUser_IdAndTransaction_ImportFile_Id(Long userId, Long importId);
 }

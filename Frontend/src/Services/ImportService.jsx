@@ -144,3 +144,19 @@ export const requestUndoManualRules = async (token, importId) => {
 
     return data;
 };
+
+export const requestDeleteImport = async (token, importId) => {
+    const response = await fetch(`${API_URL}/${importId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ targetMethod: 'DELETE' })
+    });
+
+    if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.message || 'Error al eliminar la importación');
+    }
+};

@@ -204,4 +204,27 @@ public class ImportsController {
 
         return ResponseEntity.ok(response);
     }
+
+    @Operation(
+        operationId = "deleteImport",
+        description = "Eliminar una importación",
+        summary = "Elimina una importación del usuario autenticado y sus transacciones."
+        )
+        @ApiResponses(value = {
+                @ApiResponse(responseCode = "204",
+                        description = "Import deleted successfully",
+                        content = @Content),
+                @ApiResponse(responseCode = "400",
+                        description = ExceptionsImports.IMPORT_NOT_FOUND),
+                @ApiResponse(responseCode = "401",
+                        description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
+                @ApiResponse(responseCode = "500",
+                        description = "Internal server error")
+        })
+        @DeleteMapping("/{importId}")
+        public ResponseEntity<Void> deleteImport(@PathVariable Long importId) {
+        importsService.deleteImport(importId);
+
+        return ResponseEntity.noContent().build();
+        }
 }

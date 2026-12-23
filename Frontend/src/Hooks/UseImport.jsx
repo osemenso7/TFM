@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { requestImportCsv, requestAllImports, requestLatestImport, requestImport, requestUpdateTransactionCategory, requestApplyManualRules, requestUndoManualRules } from '../Services/ImportService';
+import { requestImportCsv, requestAllImports, requestLatestImport, requestImport, requestUpdateTransactionCategory, requestApplyManualRules, requestUndoManualRules, requestDeleteImport } from '../Services/ImportService';
 import { ImportContext } from '../Context/ImportContext';
 import useTemporaryMessage from './UseTemporaryMessage';
 
@@ -137,6 +137,35 @@ const useImport = (token) => {
         }
     };
 
+    const handleDeleteImport = async () => {
+        if (!importData) return;
+
+        if (!window.confirm(`¿Eliminar la importación "${importData.filename}" y todos sus movimientos?`)) return;
+
+        setErrorImport('');
+        setProcessingImport(true);
+
+        try {
+            await requestDeleteImport(token, importData.id);
+
+            setImportData(null);
+            setExpandedCategories([]);
+            setImports((currentImports) => currentImports.filter((importFile) => importFile.id !== importData.id));
+
+            const [importsData, latestImport] = await Promise.all([
+                requestAllImports(token),
+                requestLatestImport(token)
+            ]);
+
+            setImports(importsData);
+            setImportData(latestImport);
+        } catch (error) {
+            setErrorImport(error.message);
+        } finally {
+            setProcessingImport(false);
+        }
+    };
+
     return { 
         fileInputRef,
         imports: imports ?? [],
@@ -149,7 +178,8 @@ const useImport = (token) => {
         handleRefreshImport,
         handleUpdateTransactionCategory,
         handleApplyManualRules,
-        handleUndoManualRules
+        handleUndoManualRules,
+        handleDeleteImport
     };
 };
 

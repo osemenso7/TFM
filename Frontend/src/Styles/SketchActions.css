@@ -44,6 +44,18 @@
     background-color: rgb(81, 177, 86);
 }
 
+.actions__buttons > .buttons__delete {
+    background-color: rgb(224, 102, 102);
+}
+
+.actions__buttons > .buttons__delete:hover {
+    background-color: rgb(177, 81, 81);
+}
+
+.actions__buttons > .buttons__delete:active {
+    background-color: rgb(224, 102, 102);
+}
+
 .actions__buttons > button:active {
     background-color: rgb(102, 224, 108);
 }

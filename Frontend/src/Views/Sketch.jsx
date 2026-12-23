@@ -25,19 +25,16 @@ const Sketch = () => {
     const { rules, processingRules, errorRules, errorRuleForm, handleCreateRule, handleUpdateRule, handleDeleteRule, handleReorderRules, handleRefreshRules, handleClearRuleFormError, handleSyncEnabledRules } = useRules(token);
     const { rulesMarked, rulesReady, rulesChanged, handleRulesSelected } = useRulesMarked(rules);
 
-    const { fileInputRef, imports, importData, processingImport, errorImport, handleSelectImport, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory, handleApplyManualRules, handleUndoManualRules } = useImport(token);
+    const { fileInputRef, imports, importData, processingImport, errorImport, 
+            handleSelectImport, handleImport, handleFileSelected, handleRefreshImport, handleUpdateTransactionCategory, handleApplyManualRules, handleUndoManualRules, handleDeleteImport } = useImport(token);
     const { processingSave, errorSave, errorSaveRules, handleSave, handleSaveOnlyRules  } = useSave(token, categoriesMarked, rulesMarked, categoriesReady, rulesReady, handleSyncEnabledRules);
-
-    const handleExport = () => {
-        // Aquí puedes implementar la lógica para exportar los datos de las categorías seleccionadas
-        console.log('Exportando categorías:', categoriesMarked);
-    }
 
     const processing = processingCategories || processingRules || processingImport || processingSave;
     const canSave = categoriesReady && rulesReady && !processing;
     const canSaveRules = rulesReady && rulesChanged && !processing;
     const canApplyRules = !!importData && categoriesReady && rulesReady && !rulesChanged && rulesMarked.length > 0 && !processing;
     const canUndoRules = !!importData?.canUndoRules && !processing;
+    const canDeleteImport = !!importData && !processing;
 
     const visibleCategoryIds = uncategorizedCategory ? [...categoriesMarked, uncategorizedCategory.id] : categoriesMarked;
     const ruleCategories = categories.filter((category) => category.id !== uncategorizedCategory?.id);
@@ -78,12 +75,13 @@ const Sketch = () => {
                         selectedImportId={importData?.id}
                         fileInputRef={fileInputRef}
                         canSave={canSave}
+                        canDeleteImport={canDeleteImport}
                         errorSave={errorSave}
                         handleSelectImport={handleSelectImport}
                         handleImport={handleImport}
                         handleFileSelected={handleFileSelected}
                         handleSave={handleSave}
-                        handleExport={handleExport}
+                        handleDeleteImport={handleDeleteImport}
                     />
 
                     <RulesPanel
