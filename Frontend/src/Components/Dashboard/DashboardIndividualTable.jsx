@@ -46,7 +46,7 @@ const DashboardIndividualTable = ({ categories, categoriesMarked }) => {
 
                                 {individualImport && isCategoryExpanded(category.id) &&
                                     getCategoryTransactions(category.id).map(transaction => (
-                                        <tr key={transaction.id} className="individualTable__transaction">
+                                        <tr key={transaction.id} className="individualTable__transaction transactionRow">
                                             <td>
                                                 <div className="transaction__concept">
                                                     {transaction.concept}

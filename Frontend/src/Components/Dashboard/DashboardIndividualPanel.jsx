@@ -4,7 +4,7 @@ import DashboardChart from './DashboardChart';
 import useDashboardIndividualPanel from '../../Hooks/Dashboard/UseDashboardIndividualPanel';
 
 import '../../Styles/Dashboard/DashboardPanel.css';
-import '../../Styles/Dashboard/DashboardIndividualPanel.css';
+import '../../Styles/Dashboard/DashboardIndividualTable.css';
 
 const DashboardIndividualPanel = ({
     categories,

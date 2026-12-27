@@ -1,7 +1,8 @@
 import { useState, Fragment } from 'react';
 
 import SketchTableTransactionRow from './SketchTableTransactionRow';
-import useTableManager from '../../Hooks/Sketch/UseTableManager';
+
+import useSketchTable from '../../Hooks/Sketch/UseSketchTable';
 
 import '../../Styles/Table.css';
 import '../../Styles/Sketch/SketchTable.css';
@@ -24,7 +25,7 @@ const SketchTable = ({
         isCategoryExpanded,
         handleToggleCategory,
         getTotal
-    } = useTableManager(importData);
+    } = useSketchTable(importData);
 
     const total = getTotal(categoriesMarked);
 

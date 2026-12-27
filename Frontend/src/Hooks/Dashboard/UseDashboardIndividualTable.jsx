@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { DashboardContext } from '../../Context/DashboardContext';
 
-import * as TableUtils from '../../Utils/TableUtils';
+import useTableManager from '../UseTableManager';
 
 const useDashboardIndividualTable = () => {
 
@@ -15,43 +15,12 @@ const useDashboardIndividualTable = () => {
 
     const transactions = individualImport?.transactions ?? [];
 
-    const getCategoryTransactions = (categoryId) => {
-        return TableUtils.getCategoryTransactions(transactions, categoryId);
-    };
-
-    const getCategoryTotal = (categoryId) => {
-        return TableUtils.getCategoryTotal(transactions, categoryId);
-    };
-
-    const hasTransactions = (categoryId) => {
-        return TableUtils.hasTransactions(transactions, categoryId);
-    };
-
-    const getTotal = (categoriesMarked) => {
-        return TableUtils.getTotal(transactions, categoriesMarked);
-    };
-
-    const isCategoryExpanded = (categoryId) => {
-        return expandedCategories.includes(categoryId);
-    };
-
-    const handleToggleCategory = (categoryId) => {
-        setExpandedCategories(current =>
-            current.includes(categoryId)
-                ? current.filter(id => id !== categoryId)
-                : [...current, categoryId]
-        );
-    };
+    const tableManager = useTableManager(transactions, expandedCategories, setExpandedCategories);
 
     return {
         individualImport,
-        getCategoryTransactions,
-        getCategoryTotal,
-        hasTransactions,
-        isCategoryExpanded,
-        getTotal,
-        handleToggleCategory
-    };
+        ...tableManager
+    }
 };
 
 export default useDashboardIndividualTable;

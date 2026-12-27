@@ -20,8 +20,6 @@ const useSave = (token, categoriesMarked, rulesMarked, categoriesReady, rulesRea
         try {
             await handleSaveCategories();
             await handleSaveRules();
-
-            // Pending: Save Import para dashboard
         } catch (error) {
             setErrorSave(error.message || 'Error al guardar los cambios');
         } finally {

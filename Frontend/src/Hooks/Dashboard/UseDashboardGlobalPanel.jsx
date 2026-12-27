@@ -1,23 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+
+import useClickOutside from '../UseClickOutside';
 
 const useDashboardGlobalPanel = (handleAddImport, handleRemoveImport) => {
 
-    const menuRef = useRef(null);
     const [openMenu, setOpenMenu] = useState(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
-                setOpenMenu(null);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, []);
+    const menuRef = useClickOutside(openMenu !== null, () => setOpenMenu(null));
 
     const handleToggleMenu = (menu) => {
         setOpenMenu(current => current === menu ? null : menu);

@@ -70,6 +70,23 @@
     transform: rotate(90deg);
 }
 
+.financialTable .transactionRow {
+    background-color: rgb(223, 243, 216);
+    font-size: 0.8rem;
+}
+
+.financialTable .transactionRow > td:first-child {
+    padding-left: 2rem;
+    text-align: left;
+}
+
+.financialTable .transaction__concept {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
 .categoryRow__amount, .total__amount {
     text-align: right;
 }

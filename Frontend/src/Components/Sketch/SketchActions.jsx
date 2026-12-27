@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import useSketchActions from '../../Hooks/Sketch/UseSketchActions';
 
 import '../../Styles/Sketch/SketchActions.css';
 
@@ -18,27 +18,9 @@ const SketchActions = ({
     handleDeleteImport
 }) => {
 
-    const [banksMenuOpen, setBanksMenuOpen] = useState(false);
-    const banksMenuRef = useRef(null);
+    const { openMenu, menuRef, handleToggleMenu, handleBankSelected, handleImportSelected } = useSketchActions(handleImport, handleSelectImport);
 
-    const handleBankSelected = (bank) => {
-        setBanksMenuOpen(false);
-        handleImport(bank);
-    };
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (banksMenuRef.current && !banksMenuRef.current.contains(event.target)) {
-                setBanksMenuOpen(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, []);
+    const selectedImport = imports.find(importFile => importFile.id === selectedImportId);
 
     return (
         <div className="workspace__actions">
@@ -47,32 +29,41 @@ const SketchActions = ({
             )}
 
             <div className="actions__buttons">
-                <select className="buttons__imports" value={selectedImportId ?? ''} onChange={(event) => handleSelectImport(Number(event.target.value))} disabled={processing || imports.length === 0}>
-                    <option value="" disabled>
-                        {imports.length === 0 ? 'Sin importaciones' : 'Seleccionar importación'}
-                    </option>
+                <div className="buttons__menus" ref={menuRef}>
+                    <div className="menus__action">
+                        <button type="button" className="action__selectImport" onClick={() => handleToggleMenu('imports')} disabled={processing || imports.length === 0}>
+                            <span className="buttons__text">
+                                {selectedImport?.filename ?? 'Sin importaciones'}
+                            </span>
+                            <i className="bi bi-chevron-down action__arrow" />
+                        </button>
 
-                    {imports.map((importFile) => (
-                        <option key={importFile.id} value={importFile.id}>
-                            {importFile.filename}
-                        </option>
-                    ))}
-                </select>
+                        {openMenu === 'imports' && !processing && (
+                            <div className="action__menu">
+                                {imports.map(importFile => (
+                                    <button key={importFile.id} className="menu__item" type="button" onClick={() => handleImportSelected(importFile.id)}>
+                                        {importFile.filename}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
 
-                <div className="importContainer__buttons" ref={banksMenuRef}>
-                    <button type="button" className="buttons__import" onClick={() => setBanksMenuOpen(!banksMenuOpen)} disabled={processing}>
-                        <span className="buttons__text">Importar</span>
-                    </button>
+                    <div className="menus__action">
+                        <button type="button" className="action__import" onClick={() => handleToggleMenu('banks')} disabled={processing}>
+                            <span className="buttons__text">Importar</span>
+                        </button>
 
-                    {banksMenuOpen && !processing && (
-                        <div className="buttons__banksMenu">
-                            {supportedBanks.map((bank) => (
-                                <button key={bank.id} type="button" className="banksMenu__option" onClick={() => handleBankSelected(bank.id)}>
-                                    {bank.name}
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                        {openMenu === 'banks' && !processing && (
+                            <div className="action__menu">
+                                {supportedBanks.map(bank => (
+                                    <button key={bank.id} className="menu__item" type="button" onClick={() => handleBankSelected(bank.id)}>
+                                        {bank.name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 <button type="button" className="buttons__save" onClick={handleSave} disabled={!canSave}>

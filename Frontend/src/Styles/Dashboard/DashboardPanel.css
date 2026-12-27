@@ -53,14 +53,17 @@
 .dashboardPanel__header .buttons__importsMenu {
     display: flex;
     flex-direction: column;
+    width: max-content;
+    max-height: 15rem;
     position: absolute;
     top: calc(100% + 5px);
     right: 0;
-    width: max-content;
     border-radius: 8px;
     border: 1px solid #d0d0d0;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     background-color: white;
+    overflow-x: hidden;
+    overflow-y: auto;
     z-index: 10;
 }
 

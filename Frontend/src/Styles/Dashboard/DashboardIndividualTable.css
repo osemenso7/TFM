@@ -1,0 +1,12 @@
+.dashboard__individualTable {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.individualTable__table {
+    margin-inline: auto;
+}
+
+.individualTable__table tbody {
+    background-color: white;
+}

@@ -14,7 +14,7 @@ const SketchTableTransactionRow = ({
     const editorRef = useClickOutside( editingTransactionId === transaction.id, () => setEditingTransactionId(null));
 
     return (
-        <tr className="data__transaction">
+        <tr className="data__transaction transactionRow">
             <td>
                 <div className="transaction__concept">
                     {transaction.concept}
