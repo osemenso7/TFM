@@ -6,3 +6,13 @@
     gap: 0.5rem;
     min-width: 0;
 }
+
+.dashboard__panels {
+    display: flex;
+    flex-direction: column;
+    align-self: center;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    gap: 1rem;
+}

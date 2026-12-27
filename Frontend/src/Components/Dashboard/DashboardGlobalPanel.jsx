@@ -2,7 +2,7 @@ import useDashboardGlobalPanel from '../../Hooks/Dashboard/UseDashboardGlobalPan
 import DashboardGlobalTable from './DashboardGlobalTable';
 import DashboardChart from './DashboardChart';
 
-import '../../Styles/Dashboard/DashboardGlobalPanel.css';
+import '../../Styles/Dashboard/DashboardPanel.css';
 
 const DashboardGlobalPanel = ({
     categories,
@@ -18,12 +18,12 @@ const DashboardGlobalPanel = ({
     const { openMenu, menuRef, handleToggleMenu, handleAddSelected, handleRemoveSelected } = useDashboardGlobalPanel(handleAddImport, handleRemoveImport);
 
     return (
-        <div className="dashboard__globalPanel">
-            <div className="globalPanel__header">
+        <div className="dashboard__globalPanel dashboardPanel">
+            <div className="globalPanel__header dashboardPanel__header">
                 <h3>Resumen global</h3>
 
                 <div className="header__buttons" ref={menuRef}>
-                    <div className="buttons__add">
+                    <div className="buttons__add buttons__action">
                         <button type="button" onClick={() => handleToggleMenu('add')} disabled={!canAddImport}>
                             Añadir
                         </button>
@@ -39,7 +39,7 @@ const DashboardGlobalPanel = ({
                         )}
                     </div>
 
-                    <div className="buttons__remove">
+                    <div className="buttons__remove buttons__action">
                         <button type="button" disabled={!canRemoveImport} onClick={() => handleToggleMenu('remove')}>
                             Quitar
                         </button>
@@ -57,7 +57,7 @@ const DashboardGlobalPanel = ({
                 </div>
             </div>
 
-            <div className="globalPanel__content">
+            <div className="globalPanel__content dashboardPanel__content">
                 <DashboardGlobalTable
                     categories={categories}
                     categoriesMarked={categoriesMarked}

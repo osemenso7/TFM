@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { DashboardContext } from '../../Context/DashboardContext';
 import { ImportContext } from '../../Context/ImportContext';
 import { requestSelectedImports, requestSaveSelectedImports } from '../../Services/DashboardService';
@@ -21,12 +21,13 @@ const useDashboard = (token) => {
         throw new Error('useDashboard debe utilizarse dentro de ImportProvider');
     }
 
-    const { selectedImports, setSelectedImports } = dashboardContext;
+    const { selectedImports, setSelectedImports, individualImport, setIndividualImport, setExpandedCategories } = dashboardContext;
     const { imports, setImports } = importContext;
 
     const [processingDashboard, setProcessingDashboard] = useState(false);
     const [errorDashboard, setErrorDashboard] = useTemporaryMessage();
 
+    const individualImportIdRef = useRef(individualImport?.id);
     const dashboardReady = selectedImports !== undefined;
     const availableImports = (imports ?? []).filter(importData => !(selectedImports ?? []).some(selectedImport => selectedImport.id === importData.id));
     const canAddImport = !processingDashboard && (selectedImports ?? []).length < MAX_SELECTED_IMPORTS && availableImports.length > 0;
@@ -47,14 +48,31 @@ const useDashboard = (token) => {
                     requestSelectedImports(token)
                 ]);
 
-                const selectedImportsData = await Promise.all(
-                    selectedImportIds.map(importId => requestImport(token, importId))
+                const individualImportId = importsData.find(importData =>
+                    importData.id === individualImportIdRef.current
+                )?.id ?? importsData[0]?.id;
+
+                const importIdsToLoad = [...new Set([
+                    ...selectedImportIds,
+                    ...(individualImportId !== undefined ? [individualImportId] : [])
+                ])];
+
+                const importsDetails = await Promise.all(
+                    importIdsToLoad.map(importId => requestImport(token, importId))
+                );
+
+                const importsById = new Map(
+                    importsDetails.map(importData => [importData.id, importData])
                 );
 
                 if (cancelled) return;
 
                 setImports(importsData);
-                setSelectedImports(selectedImportsData);
+                setSelectedImports(selectedImportIds.map(importId => importsById.get(importId)));
+                setIndividualImport(importsById.get(individualImportId) ?? null);
+                setExpandedCategories([]);
+
+                individualImportIdRef.current = individualImportId;
             } catch (error) {
                 if (!cancelled) {
                     setErrorDashboard(error.message);
@@ -72,7 +90,7 @@ const useDashboard = (token) => {
             cancelled = true;
         };
 
-    }, [token, setImports, setSelectedImports, setErrorDashboard]);
+    }, [token, setImports, setSelectedImports, setIndividualImport, setExpandedCategories, setErrorDashboard]);
 
     const handleAddImport = async (importId) => {
         if (!canAddImport || !availableImports.some(importData => importData.id === importId)) return;
@@ -113,9 +131,31 @@ const useDashboard = (token) => {
         }
     };
 
+    const handleSelectIndividualImport = async (importId) => {
+        if (processingDashboard || individualImport?.id === importId ||
+            !imports?.some(importData => importData.id === importId)) return;
+
+        setErrorDashboard('');
+        setProcessingDashboard(true);
+
+        try {
+            const importData = selectedImports?.find(importData => importData.id === importId) ?? await requestImport(token, importId);
+
+            setIndividualImport(importData);
+            setExpandedCategories([]);
+
+            individualImportIdRef.current = importId;
+        } catch (error) {
+            setErrorDashboard(error.message);
+        } finally {
+            setProcessingDashboard(false);
+        }
+    };
+
     return {
         imports: imports ?? [],
         selectedImports: selectedImports ?? [],
+        individualImport,
         availableImports,
         canAddImport,
         canRemoveImport,
@@ -123,7 +163,8 @@ const useDashboard = (token) => {
         processingDashboard,
         errorDashboard,
         handleAddImport,
-        handleRemoveImport
+        handleRemoveImport,
+        handleSelectIndividualImport
     };
 };
 

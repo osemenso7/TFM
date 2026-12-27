@@ -1,0 +1,83 @@
+.dashboardPanel {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    min-width: 0;
+    align-self: stretch;
+    padding: 2.5rem;
+    gap: 1rem;
+    background-color: #f6fff6;
+    border: 1px solid #d0d0d0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    border-radius: 20px;
+}
+
+.dashboardPanel__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dashboardPanel__header .header__buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.dashboardPanel__header .buttons__action {
+    position: relative;
+}
+
+.dashboardPanel__header .buttons__action > button {
+    height: 2rem;
+    min-width: 5rem;
+    padding: 0 0.5rem;
+    border-radius: 8px;
+    background-color: rgb(102, 224, 108);
+    color: white;
+    border: none;
+}
+
+.dashboardPanel__header .buttons__action > button:hover {
+    background-color: rgb(81, 177, 86);
+}
+
+.dashboardPanel__header .buttons__action > button:active {
+    background-color: rgb(102, 224, 108);
+}
+
+.dashboardPanel__header .buttons__action > button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.dashboardPanel__header .buttons__importsMenu {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    width: max-content;
+    border-radius: 8px;
+    border: 1px solid #d0d0d0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    background-color: white;
+    z-index: 10;
+}
+
+.dashboardPanel__header .importsMenu__option {
+    padding: 0.25rem 0.5rem;
+    border: none;
+    background: transparent;
+    text-align: center;
+}
+
+.dashboardPanel__header .importsMenu__option:hover {
+    background-color: #f0f0f0;
+}
+
+.dashboardPanel__content {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(350px, 1fr);
+    gap: 2rem;
+    align-items: center;
+}

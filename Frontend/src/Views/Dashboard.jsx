@@ -4,6 +4,7 @@ import useCategoriesMarked from '../Hooks/UseCategoriesMarked';
 import useDashboard from '../Hooks/Dashboard/UseDashboard';
 
 import DashboardGlobalPanel from '../Components/Dashboard/DashboardGlobalPanel';
+import DashboardIndividualPanel from '../Components/Dashboard/DashboardIndividualPanel';
 
 import '../Styles/Dashboard/Dashboard.css';
 
@@ -13,17 +14,7 @@ const Dashboard = () => {
     const { categories, savedCategories, processingCategories, errorCategories } = useCategories(token);
     const { categoriesMarked, categoriesReady } = useCategoriesMarked(savedCategories);
 
-    const {
-        selectedImports,
-        availableImports,
-        canAddImport,
-        canRemoveImport,
-        dashboardReady,
-        processingDashboard,
-        errorDashboard,
-        handleAddImport,
-        handleRemoveImport
-    } = useDashboard(token);
+    const { imports, selectedImports, individualImport, availableImports, canAddImport, canRemoveImport, dashboardReady, processingDashboard, errorDashboard, handleAddImport, handleRemoveImport, handleSelectIndividualImport } = useDashboard(token);
 
     const processing = processingCategories || processingDashboard;
 
@@ -34,7 +25,7 @@ const Dashboard = () => {
             {errorDashboard && <p>{errorDashboard}</p>}
 
             {dashboardReady && categoriesReady && ( 
-                <>
+                <div className="dashboard__panels">
                     <DashboardGlobalPanel
                         categories={categories}
                         categoriesMarked={categoriesMarked}
@@ -45,7 +36,16 @@ const Dashboard = () => {
                         handleAddImport={handleAddImport}
                         handleRemoveImport={handleRemoveImport}
                     />
-                </>
+
+                    <DashboardIndividualPanel
+                        categories={categories}
+                        categoriesMarked={categoriesMarked}
+                        imports={imports}
+                        individualImport={individualImport}
+                        processingDashboard={processingDashboard}
+                        handleSelectIndividualImport={handleSelectIndividualImport}
+                    />
+                </div>
             )}
         </div>
     );

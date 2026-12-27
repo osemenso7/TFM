@@ -1,6 +1,9 @@
 import { useState, Fragment } from 'react';
+
 import SketchTableTransactionRow from './SketchTableTransactionRow';
 import useTableManager from '../../Hooks/Sketch/UseTableManager';
+
+import '../../Styles/Table.css';
 import '../../Styles/Sketch/SketchTable.css';
 
 const SketchTable = ({
@@ -27,7 +30,7 @@ const SketchTable = ({
 
     return (
         <div className="workspace__table">
-            <table className="table_sketchTable">
+            <table className="table_sketchTable financialTable">
                 <thead>
                     <tr>
                         <th>Categorías</th>
@@ -40,7 +43,7 @@ const SketchTable = ({
                         .filter(category => categoriesMarked.includes(category.id))
                         .map(category => (
                             <Fragment key={category.id}>
-                                <tr className="sketchTable__categoryRow">
+                                <tr className="sketchTable__categoryRow categoryRow">
                                     <td>
                                         {hasTransactions(category.id) ? (
                                             <button type="button" className="categoryRow__btnToggle" onClick={() => handleToggleCategory(category.id)} aria-expanded={isCategoryExpanded(category.id)}>
