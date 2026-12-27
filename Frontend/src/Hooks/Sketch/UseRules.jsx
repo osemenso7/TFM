@@ -1,33 +1,57 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+
+import { RulesContext } from '../../Context/RulesContext';
 import { requestRules, requestCreateRule, requestUpdateRule, requestDeleteRule, requestReorderRules } from '../../Services/RulesService';
+
 import useTemporaryMessage from '../UseTemporaryMessage';
 
 const useRules = (token) => {
 
-    const [rules, setRules] = useState(null);
+    const context = useContext(RulesContext);
+
+    if (!context) {
+        throw new Error('useRules debe utilizarse dentro de RulesProvider');
+    }
+
+    const { rules, setRules } = context;
+
     const [processingRules, setProcessingRules] = useState(false);
     const [errorRules, setErrorRules] = useTemporaryMessage();
     const [errorRuleForm, setErrorRuleForm] = useTemporaryMessage();
 
     useEffect(() => {
-        if (!token) return;
+        if (!token || rules !== null) return;
 
-        setErrorRules('');
-        setProcessingRules(true);
+        let cancelled = false;
 
         const loadRules = async () => {
+            setErrorRules('');
+            setProcessingRules(true);
+
             try {
-                const rules = await requestRules(token);
-                setRules(rules);
+                const rulesData = await requestRules(token);
+
+                if (cancelled) return;
+
+                setRules(rulesData);
             } catch (error) {
-                setErrorRules(error.message);
+                if (!cancelled) {
+                    setErrorRules(error.message);
+                }
             } finally {
-                setProcessingRules(false);
+                if (!cancelled) {
+                    setProcessingRules(false);
+                }
             }
         };
 
         loadRules();
-    }, [token]);
+
+        return () => {
+            cancelled = true;
+        };
+
+    }, [token, rules, setRules, setErrorRules]);
 
     const handleRefreshRules = async () => {
         const rules = await requestRules(token);

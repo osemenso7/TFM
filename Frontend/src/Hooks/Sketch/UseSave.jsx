@@ -1,9 +1,20 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+
+import { CategoriesContext } from '../../Context/CategoriesContext';
 import { saveSelectedCategories } from '../../Services/CategoriesService';
 import { saveEnabledRules } from '../../Services/RulesService';
+
 import useTemporaryMessage from '../UseTemporaryMessage';
 
 const useSave = (token, categoriesMarked, rulesMarked, categoriesReady, rulesReady, handleSyncEnabledRules) => {
+
+    const context = useContext(CategoriesContext);
+
+    if (!context) {
+        throw new Error('useSave debe utilizarse dentro de CategoriesProvider');
+    }
+
+    const { setSavedCategories } = context;
 
     const [processingSave, setProcessingSave] = useState(false);
     const [errorSave, setErrorSave] = useTemporaryMessage();
@@ -46,6 +57,7 @@ const useSave = (token, categoriesMarked, rulesMarked, categoriesReady, rulesRea
 
     const handleSaveCategories = async () => {
         await saveSelectedCategories(token, categoriesMarked);
+        setSavedCategories([...categoriesMarked]);
     };
 
     const handleSaveRules = async () => {

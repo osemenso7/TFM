@@ -27,24 +27,40 @@ const useImport = (token) => {
     useEffect(() => {
         if (!token || (imports !== undefined && importData !== undefined)) return;
 
+        let cancelled = false;
+
         const loadImports = async () => {
             setErrorImport('');
             setProcessingImport(true);
 
             try {
-                const [importsData, latestImport] = await Promise.all([requestAllImports(token), requestLatestImport(token)]);
+                const [importsData, latestImport] = await Promise.all([
+                    requestAllImports(token),
+                    requestLatestImport(token)
+                ]);
+
+                if (cancelled) return;
+
                 setImports(importsData);
                 setImportData(latestImport);
             } catch (error) {
-                setErrorImport(error.message);
+                if (!cancelled) {
+                    setErrorImport(error.message);
+                }
             } finally {
-                setProcessingImport(false);
+                if (!cancelled) {
+                    setProcessingImport(false);
+                }
             }
         };
 
         loadImports();
 
-    }, [token, imports, importData, setImports, setImportData]);
+        return () => {
+            cancelled = true;
+        };
+
+    }, [token, imports, importData, setImports, setImportData, setErrorImport]);
 
     const handleSelectImport = async (importId) => {
         if (importId === importData?.id) return;

@@ -1,35 +1,59 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+
+import { CategoriesContext } from '../Context/CategoriesContext';
 import { requestCategories, requestSavedCategories, requestCreateCategory, requestDeleteCategory } from '../Services/CategoriesService';
+
 import useTemporaryMessage from './UseTemporaryMessage';
 
 const useCategories = (token) => {
-    const [categories, setCategories] = useState([]);
-    const [savedCategories, setSavedCategories] = useState(null);
+    
+    const context = useContext(CategoriesContext);
+
+    if (!context) {
+        throw new Error('useCategories debe utilizarse dentro de CategoriesProvider');
+    }
+
+    const { categories, setCategories, savedCategories, setSavedCategories } = context;
+
     const [processingCategories, setProcessingCategories] = useState(false);
     const [errorCategories, setErrorCategories] = useTemporaryMessage();
 
     useEffect(() => {
-        if (!token) return;
+        if (!token || (categories !== null && savedCategories !== null)) return;
+
+        let cancelled = false;
 
         const loadCategories = async () => {
             setErrorCategories('');
             setProcessingCategories(true);
 
             try {
-                const categories = await requestCategories(token);
-                const savedCategoriesIds = await requestSavedCategories(token);
+                const [categoriesData, savedCategoriesIds] = await Promise.all([
+                    requestCategories(token),
+                    requestSavedCategories(token)
+                ]);
 
-                setCategories(categories);
+                if (cancelled) return;
+
+                setCategories(categoriesData);
                 setSavedCategories(savedCategoriesIds);
             } catch (error) {
-                setErrorCategories(error.message);
+                 if (!cancelled) {
+                    setErrorCategories(error.message);
+                }
             } finally {
-                setProcessingCategories(false);
+                if (!cancelled) {
+                    setProcessingCategories(false);
+                }
             }
         };
 
         loadCategories();
-    }, [token]);
+
+        return () => {
+            cancelled = true;
+        };
+    }, [token, categories, savedCategories, setCategories, setSavedCategories, setErrorCategories]);
 
     const handleCreateCategory = async (event, handleCategoriesSelected) => {
         event.preventDefault();
@@ -71,6 +95,10 @@ const useCategories = (token) => {
                 currentCategories.filter((category) => category.id !== categoryId)
             );
 
+            setSavedCategories((currentSavedCategories) =>
+                currentSavedCategories.filter(id => id !== categoryId)
+            );
+
             handleCategoriesSelected(categoryId, false);
 
             await Promise.all([
@@ -84,12 +112,13 @@ const useCategories = (token) => {
         }
     };
 
-    const uncategorizedCategory = categories.find((category) => category.isGlobal && category.name === 'Sin categorizar');
-    const globalCategories = categories.filter((category) => category.isGlobal && category.id !== uncategorizedCategory?.id);
-    const userCategories = categories.filter((category) => !category.isGlobal);
+    const availableCategories = categories ?? [];
+    const uncategorizedCategory = availableCategories.find(category => category.isGlobal && category.name === 'Sin categorizar');
+    const globalCategories = availableCategories.filter(category => category.isGlobal && category.id !== uncategorizedCategory?.id);
+    const userCategories = availableCategories.filter(category => !category.isGlobal);
 
-    return { 
-        categories,
+    return {
+        categories: availableCategories,
         uncategorizedCategory,
         globalCategories,
         userCategories,
