@@ -1,27 +1,34 @@
-export const getCategoryTransactions = (transactions, categoryId) => {
-    return transactions.filter(transaction => transaction.categoryId === categoryId);
+export const groupTransactionsByCategory = (transactions) => {
+    const categories = new Map();
+
+    for (const transaction of transactions) {
+        const categoryId = transaction.categoryId;
+
+        if (!categories.has(categoryId)) {
+            categories.set(categoryId, {
+                transactions: [],
+                total: 0
+            });
+        }
+
+        const category = categories.get(categoryId);
+
+        category.transactions.push(transaction);
+        category.total += transaction.amount;
+    }
+
+    return categories;
 };
 
-export const getCategoryTotal = (transactions, categoryId) => {
-    return getCategoryTransactions(transactions, categoryId).reduce((total, transaction) => total + transaction.amount, 0);
-};
+export const groupImportsByCategory = (imports) => {
+    const groupedImports = new Map();
 
-export const hasTransactions = (transactions, categoryId) => {
-    return getCategoryTransactions(transactions, categoryId).length > 0;
-};
+    for (const importData of imports) {
+        groupedImports.set(
+            importData.id,
+            groupTransactionsByCategory(importData.transactions)
+        );
+    }
 
-export const getTotal = (transactions, categoriesMarked) => {
-    return categoriesMarked.reduce((total, categoryId) => total + getCategoryTotal(transactions, categoryId), 0);
-};
-
-export const getCategoryGlobalTotal = (imports, categoryId) => {
-    return imports.reduce((total, importData) =>
-        total + getCategoryTotal(importData.transactions, categoryId), 0
-    );
-};
-
-export const getGlobalTotal = (imports, categoriesMarked) => {
-    return imports.reduce((total, importData) =>
-        total + getTotal(importData.transactions, categoriesMarked), 0
-    );
+    return groupedImports;
 };

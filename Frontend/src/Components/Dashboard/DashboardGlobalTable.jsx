@@ -1,15 +1,14 @@
-import * as TableUtils from '../../Utils/TableUtils';
-
 import '../../Styles/Dashboard/DashboardGlobalTable.css';
 
 const DashboardGlobalTable = ({
     categories,
     categoriesMarked,
-    selectedImports
+    selectedImports,
+    summary
 }) => {
 
     const visibleCategories = categories.filter(category => categoriesMarked.includes(category.id));
-    const total = TableUtils.getGlobalTotal(selectedImports, categoriesMarked);
+    const { getCategoryTotal, getCategoryGlobalTotal, getImportTotal, total } = summary;
 
     return (
         <div className="dashboard__globalTable">
@@ -35,12 +34,12 @@ const DashboardGlobalTable = ({
 
                             {selectedImports.map(importData => (
                                 <td key={importData.id}>
-                                    {TableUtils.getCategoryTotal(importData.transactions, category.id).toFixed(2)} €
+                                    {getCategoryTotal(importData.id, category.id).toFixed(2)} €
                                 </td>
                             ))}
 
                             <td>
-                                {TableUtils.getCategoryGlobalTotal(selectedImports, category.id).toFixed(2)} €
+                                {getCategoryGlobalTotal(category.id).toFixed(2)} €
                             </td>
                         </tr>
                     ))}
@@ -51,7 +50,7 @@ const DashboardGlobalTable = ({
                         <td>Total</td>
 
                         {selectedImports.map(importData => {
-                            const importTotal = TableUtils.getTotal(importData.transactions, categoriesMarked);
+                            const importTotal = getImportTotal(importData.id);
 
                             return (
                                 <td key={importData.id} data-status={Math.sign(importTotal)}>

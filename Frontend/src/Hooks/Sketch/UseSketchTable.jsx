@@ -1,21 +1,25 @@
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import { ImportContext } from '../../Context/ImportContext';
 
 import useTableManager from '../UseTableManager';
+import * as TableUtils from '../../Utils/TableUtils';
 
-const useSketchTable  = (importData) => {
+const useSketchTable = () => {
 
     const context = useContext(ImportContext);
 
     if (!context) {
-        throw new Error('useSketchTable  debe utilizarse dentro de ImportProvider');
+        throw new Error('useSketchTable debe utilizarse dentro de ImportProvider');
     }
 
-    const { expandedCategories, setExpandedCategories } = context;
+    const { importData, expandedCategories, setExpandedCategories } = context;
 
-    const transactions = importData?.transactions ?? [];
+    const groupedTransactions = useMemo(() =>
+        TableUtils.groupTransactionsByCategory(importData?.transactions ?? []),
+        [importData?.transactions]
+    );
 
-    return useTableManager(transactions, expandedCategories, setExpandedCategories);
+    return useTableManager(groupedTransactions, expandedCategories, setExpandedCategories);
 };
 
-export default useSketchTable ;
+export default useSketchTable;

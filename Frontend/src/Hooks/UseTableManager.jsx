@@ -1,17 +1,15 @@
-import * as TableUtils from '../Utils/TableUtils';
-
-const useTableManager = (transactions, expandedCategories, setExpandedCategories) => {
+const useTableManager = (groupedTransactions, expandedCategories, setExpandedCategories) => {
 
     const getCategoryTransactions = (categoryId) => {
-        return TableUtils.getCategoryTransactions(transactions, categoryId);
+        return groupedTransactions.get(categoryId)?.transactions ?? [];
     };
 
     const getCategoryTotal = (categoryId) => {
-        return TableUtils.getCategoryTotal(transactions, categoryId);
+        return groupedTransactions.get(categoryId)?.total ?? 0;
     };
 
     const hasTransactions = (categoryId) => {
-        return TableUtils.hasTransactions(transactions, categoryId);
+        return groupedTransactions.has(categoryId);
     };
 
     const isCategoryExpanded = (categoryId) => {
@@ -27,7 +25,7 @@ const useTableManager = (transactions, expandedCategories, setExpandedCategories
     };
 
     const getTotal = (categoriesMarked) => {
-        return TableUtils.getTotal(transactions, categoriesMarked);
+        return categoriesMarked.reduce((total, categoryId) => total + getCategoryTotal(categoryId), 0);
     };
 
     return {

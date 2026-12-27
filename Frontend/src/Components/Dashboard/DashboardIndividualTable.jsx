@@ -3,10 +3,11 @@ import { Fragment } from 'react';
 import useDashboardIndividualTable from '../../Hooks/Dashboard/UseDashboardIndividualTable';
 
 import '../../Styles/Table.css';
+import '../../Styles/Dashboard/DashboardIndividualTable.css';
 
-const DashboardIndividualTable = ({ categories, categoriesMarked }) => {
+const DashboardIndividualTable = ({ categories, categoriesMarked, groupedTransactions }) => {
 
-    const { individualImport, getCategoryTransactions, getCategoryTotal, hasTransactions, isCategoryExpanded, handleToggleCategory, getTotal } = useDashboardIndividualTable();
+    const { individualImport, getCategoryTransactions, getCategoryTotal, hasTransactions, isCategoryExpanded, handleToggleCategory, getTotal } = useDashboardIndividualTable(groupedTransactions);
 
     const total = getTotal(categoriesMarked);
 

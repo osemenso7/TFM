@@ -1,6 +1,7 @@
 import useDashboardGlobalPanel from '../../Hooks/Dashboard/UseDashboardGlobalPanel';
 import DashboardGlobalTable from './DashboardGlobalTable';
 import DashboardChart from './DashboardChart';
+import useDashboardSummary from '../../Hooks/Dashboard/UseDashboardSummary';
 
 import '../../Styles/Dashboard/DashboardPanel.css';
 
@@ -16,6 +17,8 @@ const DashboardGlobalPanel = ({
 }) => {
 
     const { openMenu, menuRef, handleToggleMenu, handleAddSelected, handleRemoveSelected } = useDashboardGlobalPanel(handleAddImport, handleRemoveImport);
+
+    const summary = useDashboardSummary(selectedImports, categoriesMarked);
 
     return (
         <div className="dashboard__globalPanel dashboardPanel">
@@ -62,12 +65,13 @@ const DashboardGlobalPanel = ({
                     categories={categories}
                     categoriesMarked={categoriesMarked}
                     selectedImports={selectedImports}
+                    summary={summary}
                 />
 
                 <DashboardChart
-                    imports={selectedImports}
                     categories={categories}
                     categoriesMarked={categoriesMarked}
+                    summary={summary}
                 />
             </div>
         </div>

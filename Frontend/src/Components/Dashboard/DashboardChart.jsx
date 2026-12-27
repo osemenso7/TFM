@@ -1,18 +1,19 @@
 import { ResponsiveContainer, PieChart, Pie, Label, Tooltip } from 'recharts';
 import DashboardChartTooltip from './DashboardChartTooltip';
-import * as ChartUtils from '../../Utils/ChartUtils';
-import * as TableUtils from '../../Utils/TableUtils';
+import * as ChartUtils from '../../Utils/ChartUtils';;
 
 import '../../Styles/Dashboard/DashboardChart.css';
 
 const DashboardChart = ({ 
-    imports,
     categories,
-    categoriesMarked
+    categoriesMarked,
+    summary
 }) => {
 
-    const chartData = ChartUtils.getChartData(imports, categories, categoriesMarked);
-    const balance = TableUtils.getGlobalTotal(imports, categoriesMarked);
+    const { getCategoryGlobalTotal, total } = summary;
+
+    const chartData = ChartUtils.getChartData(categories, categoriesMarked, getCategoryGlobalTotal);
+    const balance = total;
     const data = chartData.length > 0 ? chartData : [{ amount: 1, fill: '#d0d0d0' }];
 
     return (

@@ -3,7 +3,7 @@ import { DashboardContext } from '../../Context/DashboardContext';
 
 import useTableManager from '../UseTableManager';
 
-const useDashboardIndividualTable = () => {
+const useDashboardIndividualTable = (groupedTransactions) => {
 
     const dashboardContext = useContext(DashboardContext);
 
@@ -13,14 +13,12 @@ const useDashboardIndividualTable = () => {
 
     const { individualImport, expandedCategories, setExpandedCategories } = dashboardContext;
 
-    const transactions = individualImport?.transactions ?? [];
-
-    const tableManager = useTableManager(transactions, expandedCategories, setExpandedCategories);
+    const tableManager = useTableManager(groupedTransactions, expandedCategories, setExpandedCategories);
 
     return {
         individualImport,
         ...tableManager
-    }
+    };
 };
 
 export default useDashboardIndividualTable;

@@ -1,10 +1,13 @@
+import { useMemo } from 'react';
+
 import DashboardIndividualTable from './DashboardIndividualTable';
 import DashboardChart from './DashboardChart';
 
 import useDashboardIndividualPanel from '../../Hooks/Dashboard/UseDashboardIndividualPanel';
+import useDashboardSummary from '../../Hooks/Dashboard/UseDashboardSummary';
 
 import '../../Styles/Dashboard/DashboardPanel.css';
-import '../../Styles/Dashboard/DashboardIndividualTable.css';
+import '../../Styles/Dashboard/DashboardIndividualPanel.css';
 
 const DashboardIndividualPanel = ({
     categories,
@@ -16,6 +19,10 @@ const DashboardIndividualPanel = ({
 }) => {
 
     const { menuOpen, menuRef, handleToggleMenu, handleSelectImport } = useDashboardIndividualPanel(handleSelectIndividualImport);
+
+    const individualImports = useMemo(() => individualImport ? [individualImport] : [], [individualImport]);
+    const summary = useDashboardSummary(individualImports, categoriesMarked);
+    const groupedTransactions = summary.getGroupedTransactions(individualImport?.id);
 
     return (
         <div className="dashboard__individualPanel dashboardPanel">
@@ -45,12 +52,13 @@ const DashboardIndividualPanel = ({
                 <DashboardIndividualTable
                     categories={categories}
                     categoriesMarked={categoriesMarked}
+                    groupedTransactions={groupedTransactions}
                 />
 
                 <DashboardChart
-                    imports={individualImport ? [individualImport] : []}
                     categories={categories}
                     categoriesMarked={categoriesMarked}
+                    summary={summary}
                 />
             </div>
         </div>
