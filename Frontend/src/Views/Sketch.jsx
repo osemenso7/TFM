@@ -1,18 +1,18 @@
 import useAuth from '../Hooks/UseAuth';
 import useCategories from '../Hooks/UseCategories';
 import useCategoriesMarked from '../Hooks/UseCategoriesMarked';
-import useImport from '../Hooks/UseImport';
-import useSave from '../Hooks/UseSave';
-import useRules from '../Hooks/UseRules';
-import useRulesMarked from '../Hooks/UseRulesMarked';
+import useImport from '../Hooks/Sketch/UseImport';
+import useSave from '../Hooks/Sketch/UseSave';
+import useRules from '../Hooks/Sketch/UseRules';
+import useRulesMarked from '../Hooks/Sketch/UseRulesMarked';
 
-import CategoriesPanel from '../Components/CategoriesPanel';
+import CategoriesPanel from '../Components/Sketch/CategoriesPanel';
 import SearchBar from '../Components/SearchBar';
-import SketchActions from '../Components/SketchActions';
-import SketchTable from '../Components/SketchTable';
-import RulesPanel from '../Components/RulesPanel';
+import SketchActions from '../Components/Sketch/SketchActions';
+import SketchTable from '../Components/Sketch/SketchTable';
+import RulesPanel from '../Components/Sketch/RulesPanel';
 
-import '../Styles/Sketch.css';
+import '../Styles/Sketch/Sketch.css';
 import '../Styles/Errors.css';
 
 const Sketch = () => {

@@ -1,0 +1,57 @@
+.dashboard__chart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    gap: 2rem;
+}
+
+.chart__donut {
+    width: 100%;
+    aspect-ratio: 1;
+}
+
+.chart__donut .recharts-sector:focus {
+    outline: none;
+}
+
+.chart__pie {
+    stroke: none;
+}
+
+.chart__balance {
+    font-size: 1.5rem;
+    font-weight: 600;
+    fill: gray;
+}
+
+.chart__balance.balance--1 tspan {
+    fill: green;
+}
+
+.chart__balance.balance---1 tspan {
+    fill: red;
+}
+
+.chart__legend {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    gap: 0.2rem 0.5rem;
+    font-size: 0.7rem;
+}
+
+.chart__legend .legend__item {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+
+.chart__legend .item__color {
+    width: 8px;
+    height: 8px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}

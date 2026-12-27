@@ -1,0 +1,88 @@
+.dashboard__globalPanel {
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    align-self: center;
+    padding: 2.5rem;
+    gap: 1rem;
+    background-color: #f6fff6;
+    border: 1px solid #d0d0d0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    border-radius: 20px;
+}
+
+.globalPanel__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.globalPanel__header .header__buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.globalPanel__header .buttons__add > button,
+.globalPanel__header .buttons__remove > button {
+    height: 2rem;
+    width: 5rem;
+    border-radius: 8px;
+    background-color: rgb(102, 224, 108);
+    color: white;
+    border: none;
+}
+
+.globalPanel__header .buttons__add > button:hover,
+.globalPanel__header .buttons__remove > button:hover {
+    background-color: rgb(81, 177, 86);
+}
+
+.globalPanel__header .buttons__add > button:active,
+.globalPanel__header .buttons__remove > button:active {
+    background-color: rgb(102, 224, 108);
+}
+
+.globalPanel__header .buttons__add > button:disabled,
+.globalPanel__header .buttons__remove > button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.globalPanel__header .buttons__add,
+.globalPanel__header .buttons__remove {
+    position: relative;
+}
+
+.globalPanel__header .buttons__importsMenu {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    width: max-content;
+    border-radius: 8px;
+    border: 1px solid #d0d0d0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    background-color: white;
+    z-index: 10;
+}
+
+.globalPanel__header .importsMenu__option {
+    padding: 0.25rem 0.5rem;
+    border: none;
+    background-color: transparent;
+    text-align: center;
+}
+
+.globalPanel__header .importsMenu__option:hover {
+    background-color: #f0f0f0;
+}
+
+.globalPanel__content {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) 250px;
+    gap: clamp(6rem, 10vw, 16rem);
+    align-items: center;
+}

@@ -1,0 +1,8 @@
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 2rem 5rem;
+    gap: 0.5rem;
+    min-width: 0;
+}

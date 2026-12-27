@@ -45,6 +45,7 @@ import com.finantialWeb.FinantialWeb.module_imports.data.TransactionJpaRepositor
 import com.finantialWeb.FinantialWeb.module_imports.data.model.ClassificationSource;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Import;
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Transaction;
+import com.finantialWeb.FinantialWeb.module_imports.parser.CaixaBankImportParser;
 import com.finantialWeb.FinantialWeb.module_imports.service.ImportsService;
 import com.finantialWeb.FinantialWeb.module_imports.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.InvalidImportException;
@@ -102,12 +103,11 @@ class ImportsServiceTest {
         RuleEngine ruleEngine = new RuleEngine();
         ClassificationService classificationService = new ClassificationService(classificationClient, categoryRepository);
 
-        importsService = new ImportsService(usersService, importRepository, transactionRepository, categoriesService, categoryRepository, ruleApplicationChangeRepository, rulesService, ruleEngine, classificationService);
+        importsService = new ImportsService(usersService, importRepository, transactionRepository, categoriesService, categoryRepository, ruleApplicationChangeRepository, rulesService, ruleEngine, classificationService, List.of(new CaixaBankImportParser()));
 
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getUsername(), null, List.of()));
 
         when(usersService.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
-        when(categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED)).thenReturn(Optional.of(uncategorized));
     }
 
     @AfterEach
@@ -162,6 +162,8 @@ class ImportsServiceTest {
     }
 
     private void mockPersistence() {
+        when(categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED)).thenReturn(Optional.of(uncategorized));
+
         when(importRepository.save(any(Import.class))).thenAnswer(invocation -> {
             Import importFile = invocation.getArgument(0);
             importFile.setId(1L);
@@ -205,7 +207,7 @@ class ImportsServiceTest {
     void importCsvAppliesMachineLearning() throws IOException {
         MockMultipartFile file = prepareMachineLearningImport();
 
-        importsService.importCsv(file);
+        importsService.importFile(file, "CAIXABANK");
         List<Transaction> transactions = getSavedTransactions();
 
         assertEquals(2, transactions.size());
@@ -230,7 +232,7 @@ class ImportsServiceTest {
     void importCsvPersistsImportAndTransactions() throws IOException {
         MockMultipartFile file = prepareMachineLearningImport();
 
-        importsService.importCsv(file);
+        importsService.importFile(file, "CAIXABANK");
         List<Transaction> transactions = getSavedTransactions();
 
         assertEquals(2, transactions.size());
@@ -242,7 +244,7 @@ class ImportsServiceTest {
 
         assertNotNull(importFile);
         assertEquals(1L, importFile.getId());
-        assertEquals("movimientos.csv", importFile.getFilename());
+        assertEquals("movimientos", importFile.getFilename());
         assertEquals("CAIXABANK", importFile.getBank());
         assertSame(user, importFile.getUser());
         assertNotNull(importFile.getImportedAt());
@@ -257,10 +259,10 @@ class ImportsServiceTest {
     void importCsvReturnsCorrectResponse() throws IOException {
         MockMultipartFile file = prepareMachineLearningImport();
 
-        ImportResponseDto response = importsService.importCsv(file);
+        ImportResponseDto response = importsService.importFile(file, "CAIXABANK");
 
         assertEquals(1L, response.getId());
-        assertEquals("movimientos.csv", response.getFilename());
+        assertEquals("movimientos", response.getFilename());
         assertEquals(2, response.getTransactions().size());
         assertEquals(1L, response.getTransactions().get(0).getId());
         assertEquals(2L, response.getTransactions().get(1).getId());
@@ -282,7 +284,7 @@ class ImportsServiceTest {
         mockPredictions(new PredictionOutputDto("Transporte", 0.98));
         mockPersistence();
 
-        ImportResponseDto response = importsService.importCsv(file);
+        ImportResponseDto response = importsService.importFile(file, "CAIXABANK");
 
         ArgumentCaptor<PredictionRequestDto> captor = ArgumentCaptor.forClass(PredictionRequestDto.class);
         verify(classificationClient).predict(captor.capture());
@@ -320,7 +322,7 @@ class ImportsServiceTest {
                         new PredictionOutputDto(Consts.UNCATEGORIZED, 0.40));
         mockPersistence();
 
-        ImportResponseDto response = importsService.importCsv(file);
+        ImportResponseDto response = importsService.importFile(file, "CAIXABANK");
         List<Transaction> transactions = getSavedTransactions();
 
         assertEquals(2, transactions.size());
@@ -347,7 +349,7 @@ class ImportsServiceTest {
         when(classificationClient.predict(any(PredictionRequestDto.class))).thenThrow(new ClassificationException("Error communicating with the classification API"));
         mockPersistence();
 
-        ImportResponseDto response = importsService.importCsv(file);
+        ImportResponseDto response = importsService.importFile(file, "CAIXABANK");
         List<Transaction> transactions = getSavedTransactions();
 
         assertEquals(2, transactions.size());
@@ -380,7 +382,7 @@ class ImportsServiceTest {
         mockSelectedCategories(alimentation.getId(), transport.getId(), supermarket.getId());
         mockPersistence();
 
-        ImportResponseDto response = importsService.importCsv(file);
+        ImportResponseDto response = importsService.importFile(file, "CAIXABANK");
 
         verifyNoInteractions(classificationClient);
 
@@ -409,7 +411,7 @@ class ImportsServiceTest {
     void importCsvRejectsInvalidRows(String invalidRow) {
         MockMultipartFile file = createCsvFile("COMPRA MERCADONA;05/12/2026;-45,50\n" + invalidRow);
 
-        assertThrows(InvalidImportException.class, () -> importsService.importCsv(file));
+        assertThrows(InvalidImportException.class, () -> importsService.importFile(file, "CAIXABANK"));
 
         verifyNoInteractions(rulesService, classificationClient, categoriesService, importRepository, transactionRepository, ruleApplicationChangeRepository);
     }
@@ -422,7 +424,7 @@ class ImportsServiceTest {
         mockPersistence();
 
         MockMultipartFile file = createCsvFile("COMPRA MERCADONA;05/12/2026;-45,50");
-        ImportResponseDto response = importsService.importCsv(file);
+        ImportResponseDto response = importsService.importFile(file, "CAIXABANK");
         List<Transaction> transactions = getSavedTransactions();
 
         assertEquals(1, transactions.size());
@@ -444,7 +446,7 @@ class ImportsServiceTest {
                 GASOLINERA;06/12/2026;-50,00
                 """);
 
-        ImportResponseDto response = importsService.importCsv(file);
+        ImportResponseDto response = importsService.importFile(file, "CAIXABANK");
         List<Transaction> transactions = getSavedTransactions();
 
         assertEquals(2, transactions.size());
@@ -469,7 +471,7 @@ class ImportsServiceTest {
                 GASOLINERA;06/12/2026;-50,00
                 """);
 
-        ImportResponseDto response = importsService.importCsv(file);
+        ImportResponseDto response = importsService.importFile(file, "CAIXABANK");
         List<Transaction> transactions = getSavedTransactions();
 
         assertEquals(2, transactions.size());

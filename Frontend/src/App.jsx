@@ -4,6 +4,7 @@ import { AuthProvider} from './Context/AuthContext';
 import { ImportProvider } from './Context/ImportContext';
 import { CategoriesProvider } from './Context/CategoriesContext';
 import { RulesProvider } from './Context/RulesContext';
+import { DashboardProvider } from './Context/DashboardContext';
 import useAuth from './Hooks/UseAuth';
 
 import Header from './Components/Header.jsx';
@@ -61,7 +62,9 @@ function SessionProviders() {
         <CategoriesProvider key={isAuthenticated}>
             <ImportProvider>
                 <RulesProvider>
-                    <AppContent isAuthenticated={isAuthenticated}/>
+                    <DashboardProvider>
+                        <AppContent isAuthenticated={isAuthenticated}/>
+                    </DashboardProvider>
                 </RulesProvider>
             </ImportProvider>
         </CategoriesProvider>

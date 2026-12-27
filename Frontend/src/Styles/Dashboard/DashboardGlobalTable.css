@@ -1,0 +1,47 @@
+.dashboard__globalTable {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.globalTable__table {
+    border-collapse: collapse;
+}
+
+.globalTable__table th {
+    background-color: rgb(102, 224, 108);
+    border: 1px solid #485044;
+    padding: 0.2rem 0.4rem;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.globalTable__table th:first-child {
+    visibility: hidden;
+    border: none;
+}
+
+.globalTable__table td {
+    background: white;
+    border: 1px solid #485044;
+    padding: 0.2rem 0.5rem;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.globalTable__table td:first-child {
+    text-align: left;
+    font-weight: 600;
+}
+
+.globalTable__table tfoot td {
+    background-color: rgb(226, 226, 225);
+    font-weight: bold;
+}
+
+.globalTable__table td[data-status="1"] {
+    color: green;
+}
+
+.globalTable__table td[data-status="-1"] {
+    color: red;
+}

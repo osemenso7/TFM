@@ -1,0 +1,130 @@
+import { useContext, useEffect, useState } from 'react';
+import { DashboardContext } from '../../Context/DashboardContext';
+import { ImportContext } from '../../Context/ImportContext';
+import { requestSelectedImports, requestSaveSelectedImports } from '../../Services/DashboardService';
+import { requestAllImports, requestImport } from '../../Services/ImportService';
+
+import useTemporaryMessage from '../UseTemporaryMessage';
+
+const MAX_SELECTED_IMPORTS = 12;
+
+const useDashboard = (token) => {
+
+    const dashboardContext = useContext(DashboardContext);
+    const importContext = useContext(ImportContext);
+
+    if (!dashboardContext) {
+        throw new Error('useDashboard debe utilizarse dentro de DashboardProvider');
+    }
+
+    if (!importContext) {
+        throw new Error('useDashboard debe utilizarse dentro de ImportProvider');
+    }
+
+    const { selectedImports, setSelectedImports } = dashboardContext;
+    const { imports, setImports } = importContext;
+
+    const [processingDashboard, setProcessingDashboard] = useState(false);
+    const [errorDashboard, setErrorDashboard] = useTemporaryMessage();
+
+    const dashboardReady = selectedImports !== undefined;
+    const availableImports = (imports ?? []).filter(importData => !(selectedImports ?? []).some(selectedImport => selectedImport.id === importData.id));
+    const canAddImport = !processingDashboard && (selectedImports ?? []).length < MAX_SELECTED_IMPORTS && availableImports.length > 0;
+    const canRemoveImport = !processingDashboard && (selectedImports ?? []).length > 0;
+
+    useEffect(() => {
+        if (!token) return;
+
+        let cancelled = false;
+
+        const loadDashboard = async () => {
+            setErrorDashboard('');
+            setProcessingDashboard(true);
+
+            try {
+                const [importsData, selectedImportIds] = await Promise.all([
+                    requestAllImports(token),
+                    requestSelectedImports(token)
+                ]);
+
+                const selectedImportsData = await Promise.all(
+                    selectedImportIds.map(importId => requestImport(token, importId))
+                );
+
+                if (cancelled) return;
+
+                setImports(importsData);
+                setSelectedImports(selectedImportsData);
+            } catch (error) {
+                if (!cancelled) {
+                    setErrorDashboard(error.message);
+                }
+            } finally {
+                if (!cancelled) {
+                    setProcessingDashboard(false);
+                }
+            }
+        };
+
+        loadDashboard();
+
+        return () => {
+            cancelled = true;
+        };
+
+    }, [token, setImports, setSelectedImports, setErrorDashboard]);
+
+    const handleAddImport = async (importId) => {
+        if (!canAddImport || !availableImports.some(importData => importData.id === importId)) return;
+
+        setErrorDashboard('');
+        setProcessingDashboard(true);
+
+        try {
+            const importData = await requestImport(token, importId);
+            const updatedImports = [...(selectedImports ?? []), importData];
+            const selectedImportIds = updatedImports.map(importData => importData.id);
+
+            await requestSaveSelectedImports(token, selectedImportIds);
+            setSelectedImports(updatedImports);
+        } catch (error) {
+            setErrorDashboard(error.message);
+        } finally {
+            setProcessingDashboard(false);
+        }
+    };
+
+    const handleRemoveImport = async (importId) => {
+        if (!canRemoveImport || !selectedImports.some(importData => importData.id === importId)) return;
+
+        setErrorDashboard('');
+        setProcessingDashboard(true);
+
+        try {
+            const updatedImports = selectedImports.filter(importData => importData.id !== importId);
+            const selectedImportIds = updatedImports.map(importData => importData.id);
+
+            await requestSaveSelectedImports(token, selectedImportIds);
+            setSelectedImports(updatedImports);
+        } catch (error) {
+            setErrorDashboard(error.message);
+        } finally {
+            setProcessingDashboard(false);
+        }
+    };
+
+    return {
+        imports: imports ?? [],
+        selectedImports: selectedImports ?? [],
+        availableImports,
+        canAddImport,
+        canRemoveImport,
+        dashboardReady,
+        processingDashboard,
+        errorDashboard,
+        handleAddImport,
+        handleRemoveImport
+    };
+};
+
+export default useDashboard;

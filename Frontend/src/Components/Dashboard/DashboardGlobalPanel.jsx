@@ -1,0 +1,77 @@
+import useDashboardGlobalPanel from '../../Hooks/Dashboard/UseDashboardGlobalPanel';
+import DashboardGlobalTable from './DashboardGlobalTable';
+import DashboardChart from './DashboardChart';
+
+import '../../Styles/Dashboard/DashboardGlobalPanel.css';
+
+const DashboardGlobalPanel = ({
+    categories,
+    categoriesMarked,
+    selectedImports,
+    availableImports,
+    canAddImport,
+    canRemoveImport,
+    handleAddImport,
+    handleRemoveImport
+}) => {
+
+    const { openMenu, menuRef, handleToggleMenu, handleAddSelected, handleRemoveSelected } = useDashboardGlobalPanel(handleAddImport, handleRemoveImport);
+
+    return (
+        <div className="dashboard__globalPanel">
+            <div className="globalPanel__header">
+                <h3>Resumen global</h3>
+
+                <div className="header__buttons" ref={menuRef}>
+                    <div className="buttons__add">
+                        <button type="button" onClick={() => handleToggleMenu('add')} disabled={!canAddImport}>
+                            Añadir
+                        </button>
+
+                        {openMenu === 'add' && canAddImport && (
+                            <div className="buttons__importsMenu">
+                                {availableImports.map(importData => (
+                                    <button key={importData.id} type="button" className="importsMenu__option" onClick={() => handleAddSelected(importData.id)}>
+                                        {importData.filename}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="buttons__remove">
+                        <button type="button" disabled={!canRemoveImport} onClick={() => handleToggleMenu('remove')}>
+                            Quitar
+                        </button>
+
+                        {openMenu === 'remove' && canRemoveImport && (
+                            <div className="buttons__importsMenu">
+                                {selectedImports.map(importData => (
+                                    <button key={importData.id} type="button" className="importsMenu__option" onClick={() => handleRemoveSelected(importData.id)}>
+                                        {importData.filename}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            <div className="globalPanel__content">
+                <DashboardGlobalTable
+                    categories={categories}
+                    categoriesMarked={categoriesMarked}
+                    selectedImports={selectedImports}
+                />
+
+                <DashboardChart
+                    imports={selectedImports}
+                    categories={categories}
+                    categoriesMarked={categoriesMarked}
+                />
+            </div>
+        </div>
+    );
+};
+
+export default DashboardGlobalPanel;
