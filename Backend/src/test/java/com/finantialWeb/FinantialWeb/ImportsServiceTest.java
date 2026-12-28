@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,8 +25,6 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.finantialWeb.FinantialWeb.module_categories.data.CategoryJpaRepository;
 import com.finantialWeb.FinantialWeb.module_categories.data.model.Category;
@@ -105,14 +102,7 @@ class ImportsServiceTest {
 
         importsService = new ImportsService(usersService, importRepository, transactionRepository, categoriesService, categoryRepository, ruleApplicationChangeRepository, rulesService, ruleEngine, classificationService, List.of(new CaixaBankImportParser()));
 
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getUsername(), null, List.of()));
-
-        when(usersService.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
-    }
-
-    @AfterEach
-    void clearSecurityContext() {
-        SecurityContextHolder.clearContext();
+        when(usersService.getAuthenticatedUser()).thenReturn(user);
     }
 
     private Category createCategory(Long id, String name) {

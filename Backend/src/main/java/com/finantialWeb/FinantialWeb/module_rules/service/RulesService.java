@@ -9,8 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,8 +30,6 @@ import com.finantialWeb.FinantialWeb.module_rules.utils.exceptions.ExceptionsRul
 import com.finantialWeb.FinantialWeb.module_rules.utils.exceptions.InvalidRuleException;
 import com.finantialWeb.FinantialWeb.module_users.data.model.User;
 import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
-import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
-import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.UserNotFoundException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,7 +46,7 @@ public class RulesService {
 
     @Transactional(readOnly = true)
     public List<RuleResponseDto> getAllRules() {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         List<Rule> rules = ruleRepository.findByUser_IdOrderByPriorityAscIdAsc(user.getId());
         Map<Long, List<RuleCondition>> conditionsByRuleId = getConditionsByRuleId(rules);
 
@@ -59,7 +55,7 @@ public class RulesService {
 
     @Transactional(readOnly = true)
     public RuleSet getEnabledRules() {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         List<Rule> rules = ruleRepository.findByUser_IdAndEnabledTrueOrderByPriorityAscIdAsc(user.getId());
         Map<Long, List<RuleCondition>> conditionsByRuleId = getConditionsByRuleId(rules);
 
@@ -80,7 +76,7 @@ public class RulesService {
 
     @Transactional
     public RuleResponseDto createRule(RuleRequestDto ruleRequestDto) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
 
         if (ruleRepository.countByUser_Id(user.getId()) >= Consts.MAX_RULES) {
             throw new InvalidRuleException(ExceptionsRules.INVALID_RULE);
@@ -121,7 +117,7 @@ public class RulesService {
 
     @Transactional
     public void updateRule(Long ruleId, RuleRequestDto ruleRequestDto) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
 
         Rule rule = ruleRepository.findByIdAndUser_Id(ruleId, user.getId()).orElseThrow(() -> new InvalidRuleException(ExceptionsRules.RULE_NOT_FOUND));
         Category category = getValidTargetCategory(ruleRequestDto.getCategoryId(), user.getId());
@@ -138,7 +134,7 @@ public class RulesService {
 
     @Transactional
     public void deleteRule(Long ruleId) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         Rule rule = ruleRepository.findByIdAndUser_Id(ruleId, user.getId()).orElseThrow(() -> new InvalidRuleException(ExceptionsRules.RULE_NOT_FOUND));
 
         ruleRepository.delete(rule);
@@ -146,7 +142,7 @@ public class RulesService {
 
     @Transactional
     public void reorderRules(RuleOrderRequestDto ruleOrderRequestDto) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         List<Rule> rules = ruleRepository.findByUser_IdOrderByPriorityAscIdAsc(user.getId());
         List<Long> ruleIds = ruleOrderRequestDto.getRuleIds();
 
@@ -165,7 +161,7 @@ public class RulesService {
 
     @Transactional
     public void saveEnabledRules(List<Long> ruleIds) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         List<Rule> rules = ruleRepository.findByUser_IdOrderByPriorityAscIdAsc(user.getId());
 
         Set<Long> enabledRuleIds = new HashSet<>(ruleIds);
@@ -234,12 +230,5 @@ public class RulesService {
         } catch (DateTimeParseException e) {
             throw new InvalidRuleException(ExceptionsRules.INVALID_DATE);
         }
-    }
-
-    private User getAuthenticatedUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-
-        return usersService.findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
     }
 }

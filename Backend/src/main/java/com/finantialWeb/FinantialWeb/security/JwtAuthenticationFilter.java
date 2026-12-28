@@ -13,6 +13,8 @@ import com.finantialWeb.FinantialWeb.module_users.service.UserSecurityData;
 import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.UserNotFoundException;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,13 +40,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String token = authHeader.substring(7);
 
         try {
-            Long userId = jwtService.extractUserId(token);
-            Long tokenVersion = jwtService.extractTokenVersion(token);
+            Claims claims = jwtService.extractAllClaims(token);
+            Long userId = Long.valueOf(claims.getSubject());
+            Long tokenVersion = claims.get("tokenVersion", Long.class);
 
-            if ((SecurityContextHolder.getContext().getAuthentication() == null)
-                    && jwtService.isTokenValid(userId, token)
-                    && (tokenVersion != null)) {
-
+            if ((SecurityContextHolder.getContext().getAuthentication() == null) && (tokenVersion != null)) {
                 UserSecurityData securityData = userService.findSecurityDataById(userId);
                 
                 if (tokenVersion.equals(securityData.getTokenVersion())) {
@@ -59,7 +59,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             }
-        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException | UserNotFoundException ex) {
+        } catch (JwtException | IllegalArgumentException | UserNotFoundException ex) {
             SecurityContextHolder.clearContext();
         }
 

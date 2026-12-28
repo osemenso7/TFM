@@ -8,9 +8,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 
 @Service
 public class JwtService {
@@ -21,9 +24,17 @@ public class JwtService {
     @Value("${JWT_EXPIRATION}")
     private long expiration;
 
-    private SecretKey getSigningKey() {
+    private SecretKey signingKey;
+    private JwtParser jwtParser;
+
+    @PostConstruct
+    private void init() {
         byte[] keyBytes = Decoders.BASE64.decode(secret);
-        return Keys.hmacShaKeyFor(keyBytes);
+        signingKey = Keys.hmacShaKeyFor(keyBytes);
+
+        jwtParser = Jwts.parser()
+                            .verifyWith(signingKey)
+                            .build();
     }
 
     public String generateToken(Long userId, Long tokenVersion) {
@@ -36,30 +47,17 @@ public class JwtService {
                 .claim("tokenVersion", tokenVersion)
                 .issuedAt(now)
                 .expiration(expirationDate)
-                .signWith(getSigningKey())
+                .signWith(signingKey)
                 .compact();
     }
 
-    public Long extractUserId(String token) {
-        return Long.valueOf(extractAllClaims(token).getSubject());
-    }
+    public Claims extractAllClaims(String token) {
+        Claims claims = jwtParser.parseSignedClaims(token).getPayload();
 
-    public Long extractTokenVersion(String token) {
-        return extractAllClaims(token).get("tokenVersion", Long.class);
-    }
+        if (claims.getExpiration() == null) {
+            throw new JwtException("Token expiration is required");
+        }
 
-    public boolean isTokenValid(Long userId, String token) {
-        Long tokenUserId = extractUserId(token);
-
-        return tokenUserId.equals(userId)
-                && !extractAllClaims(token).getExpiration().before(new Date());
-    }
-
-    private Claims extractAllClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(getSigningKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+        return claims;
     }
 }

@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.finantialWeb.FinantialWeb.module_categories.controller.model.CategoryDto;
@@ -23,8 +21,6 @@ import com.finantialWeb.FinantialWeb.module_imports.data.model.ClassificationSou
 import com.finantialWeb.FinantialWeb.module_imports.data.model.Transaction;
 import com.finantialWeb.FinantialWeb.module_users.data.model.User;
 import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
-import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
-import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.UserNotFoundException;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +38,7 @@ public class CategoriesService {
     private final RuleApplicationChangeJpaRepository ruleApplicationChangeRepository;
 
     public List<CategoryDto> getAllCategories() {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
 
         return categoryRepository.findByIsGlobalTrueOrUser_IdOrderByIdAsc(user.getId())
                                         .stream()
@@ -51,7 +47,7 @@ public class CategoriesService {
     }
 
     public List<Long> getSelectedCategories() {
-        Long userId = getAuthenticatedUser().getId();
+        Long userId = usersService.getAuthenticatedUser().getId();
         Long uncategorizedId = getUncategorizedCategory().getId();
 
         return usercategoryRepository.findById_UserId(userId)
@@ -64,7 +60,7 @@ public class CategoriesService {
     @SuppressWarnings("java:S1612")
     @Transactional 
     public void saveSelectedCategories(List<Long> categoryIds) {
-        Long userId = getAuthenticatedUser().getId();
+        Long userId = usersService.getAuthenticatedUser().getId();
         List<UserCategory> previousCategories = usercategoryRepository.findById_UserId(userId);
 
         if (categoryIds == null) {
@@ -106,7 +102,7 @@ public class CategoriesService {
 
     @Transactional
     public CategoryDto createCategory(String name) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
 
         if (name == null || name.isBlank()) {
             throw new InvalidCategoryException(ExceptionsCategories.INVALID_CATEGORY);
@@ -130,7 +126,7 @@ public class CategoriesService {
 
     @Transactional
     public void deleteCategory(Long categoryId) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
 
         Category category = categoryRepository.findByIdAndUser_IdAndIsGlobalFalse(categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
         Category uncategorized = categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
@@ -144,13 +140,6 @@ public class CategoriesService {
         ruleApplicationChangeRepository.deleteByUser_Id(user.getId());
         ruleApplicationChangeRepository.flush();
         categoryRepository.delete(category);
-    }
-
-    private User getAuthenticatedUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-
-        return usersService.findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
     }
 
     private Category getUncategorizedCategory() {

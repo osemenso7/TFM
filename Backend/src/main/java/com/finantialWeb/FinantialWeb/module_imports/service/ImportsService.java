@@ -6,8 +6,6 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -38,8 +36,6 @@ import com.finantialWeb.FinantialWeb.module_rules.service.RulesService;
 import com.finantialWeb.FinantialWeb.module_rules.service.model.RuleSet;
 import com.finantialWeb.FinantialWeb.module_users.data.model.User;
 import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
-import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
-import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.UserNotFoundException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,7 +58,7 @@ public class ImportsService {
 
     @Transactional(readOnly = true)
     public List<ImportSummaryDto> getAllImports() {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
 
         return importRepository.findByUser_IdOrderByImportedAtDescIdDesc(user.getId())
                                     .stream()
@@ -72,7 +68,7 @@ public class ImportsService {
 
     @Transactional(readOnly = true)
     public ImportResponseDto getLatestImport() {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         Import importFile = importRepository.findFirstByUser_IdOrderByImportedAtDescIdDesc(user.getId()).orElse(null);
 
         if (importFile == null) {
@@ -84,7 +80,7 @@ public class ImportsService {
 
     @Transactional(readOnly = true)
     public ImportResponseDto getImport(Long importId) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
 
         return buildImportResponse(importFile, user.getId());
@@ -92,7 +88,7 @@ public class ImportsService {
 
     @Transactional(rollbackFor = Exception.class)
     public ImportResponseDto importFile(MultipartFile file, String bank) throws IOException {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         BankImportParser parser = getBankImportParser(bank);
         List<Transaction> transactions = parser.parse(file);
         Category uncategorized = categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
@@ -132,7 +128,7 @@ public class ImportsService {
 
     @Transactional
     public ImportResponseDto applyManualRules(Long importId) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
         List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
 
@@ -153,7 +149,7 @@ public class ImportsService {
 
     @Transactional
     public ImportResponseDto undoManualRules(Long importId) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
         List<RuleApplicationChange> changes = ruleApplicationChangeRepository.findByUser_Id(user.getId());
 
@@ -175,7 +171,7 @@ public class ImportsService {
 
     @Transactional
     public void updateTransactionCategory(Long transactionId, Long categoryId) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         Transaction transaction = transactionRepository.findByIdAndImportFile_User_Id(transactionId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.TRANSACTION_NOT_FOUND));
         Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(categoryId, categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
 
@@ -192,7 +188,7 @@ public class ImportsService {
 
     @Transactional
     public void deleteImport(Long importId) {
-        User user = getAuthenticatedUser();
+        User user = usersService.getAuthenticatedUser();
         Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
 
         ruleApplicationChangeRepository.deleteByUser_IdAndTransaction_ImportFile_Id(user.getId(), importId);
@@ -267,12 +263,5 @@ public class ImportsService {
         boolean canUndoRules = ruleApplicationChangeRepository.existsByUser_IdAndTransaction_ImportFile_Id(userId, importFile.getId());
 
         return ImportResponseDto.from(importFile, transactions, canUndoRules, null);
-    }
-
-    private User getAuthenticatedUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        
-        return usersService.findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
     }
 }
