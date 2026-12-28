@@ -76,6 +76,8 @@ public class RulesService {
 
     @Transactional
     public RuleResponseDto createRule(RuleRequestDto ruleRequestDto) {
+        validateRuleRequest(ruleRequestDto);
+
         User user = usersService.getAuthenticatedUser();
 
         if (ruleRepository.countByUser_Id(user.getId()) >= Consts.MAX_RULES) {
@@ -83,8 +85,6 @@ public class RulesService {
         }
 
         Category category = getValidTargetCategory(ruleRequestDto.getCategoryId(), user.getId());
-
-        validateConditions(ruleRequestDto.getConditions());
 
         Integer priority = ruleRepository.findFirstByUser_IdOrderByPriorityDescIdDesc(user.getId())
                                             .map(rule -> rule.getPriority() + 1)
@@ -117,12 +117,16 @@ public class RulesService {
 
     @Transactional
     public void updateRule(Long ruleId, RuleRequestDto ruleRequestDto) {
+        if (ruleId == null || ruleId <= 0) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_RULE);
+        }
+
+        validateRuleRequest(ruleRequestDto);
+
         User user = usersService.getAuthenticatedUser();
 
         Rule rule = ruleRepository.findByIdAndUser_Id(ruleId, user.getId()).orElseThrow(() -> new InvalidRuleException(ExceptionsRules.RULE_NOT_FOUND));
         Category category = getValidTargetCategory(ruleRequestDto.getCategoryId(), user.getId());
-
-        validateConditions(ruleRequestDto.getConditions());
 
         rule.setCategory(category);
         rule.setMatchType(ruleRequestDto.getMatchType());
@@ -134,6 +138,10 @@ public class RulesService {
 
     @Transactional
     public void deleteRule(Long ruleId) {
+        if (ruleId == null || ruleId <= 0) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_RULE);
+        }
+
         User user = usersService.getAuthenticatedUser();
         Rule rule = ruleRepository.findByIdAndUser_Id(ruleId, user.getId()).orElseThrow(() -> new InvalidRuleException(ExceptionsRules.RULE_NOT_FOUND));
 
@@ -142,9 +150,18 @@ public class RulesService {
 
     @Transactional
     public void reorderRules(RuleOrderRequestDto ruleOrderRequestDto) {
+        if (ruleOrderRequestDto == null) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_RULE_ORDER);
+        }
+
+        List<Long> ruleIds = ruleOrderRequestDto.getRuleIds();
+
+        if (ruleIds == null || ruleIds.stream().anyMatch(ruleId -> ruleId == null || ruleId <= 0)) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_RULE_ORDER);
+        }
+
         User user = usersService.getAuthenticatedUser();
         List<Rule> rules = ruleRepository.findByUser_IdOrderByPriorityAscIdAsc(user.getId());
-        List<Long> ruleIds = ruleOrderRequestDto.getRuleIds();
 
         Map<Long, Rule> rulesById = rules.stream().collect(Collectors.toMap(rule -> rule.getId(), rule -> rule));
         Set<Long> requestedIds = new HashSet<>(ruleIds);
@@ -161,6 +178,10 @@ public class RulesService {
 
     @Transactional
     public void saveEnabledRules(List<Long> ruleIds) {
+        if (ruleIds == null || ruleIds.stream().anyMatch(ruleId -> ruleId == null || ruleId <= 0)) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_RULE);
+        }
+
         User user = usersService.getAuthenticatedUser();
         List<Rule> rules = ruleRepository.findByUser_IdOrderByPriorityAscIdAsc(user.getId());
 
@@ -184,9 +205,24 @@ public class RulesService {
         return category;
     }
 
+    private void validateRuleRequest(RuleRequestDto ruleRequestDto) {
+        if (ruleRequestDto == null
+                || ruleRequestDto.getCategoryId() == null
+                || ruleRequestDto.getCategoryId() <= 0
+                || ruleRequestDto.getMatchType() == null) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_RULE);
+        }
+
+        validateConditions(ruleRequestDto.getConditions());
+    }
+
     private void validateConditions(List<RuleConditionRequestDto> conditions) {
         if (conditions == null || conditions.isEmpty()) {
             throw new InvalidRuleException(ExceptionsRules.CONDITIONS_REQUIRED);
+        }
+
+        if (conditions.size() > Consts.MAX_CONDITIONS) {
+            throw new InvalidRuleException(ExceptionsRules.INVALID_RULE);
         }
 
         for (RuleConditionRequestDto condition : conditions) {
@@ -194,7 +230,8 @@ public class RulesService {
                     || condition.getField() == null
                     || condition.getOperator() == null
                     || condition.getValue() == null
-                    || condition.getValue().isBlank()) {
+                    || condition.getValue().isBlank()
+                    || condition.getValue().length() > Consts.MAX_CONDITION_VALUE_LENGTH) {
                 throw new InvalidRuleException(ExceptionsRules.INVALID_CONDITION);
             }
 

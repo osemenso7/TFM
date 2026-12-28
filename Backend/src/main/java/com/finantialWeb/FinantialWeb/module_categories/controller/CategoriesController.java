@@ -90,7 +90,7 @@ public class CategoriesController {
         @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PutMapping
-    public ResponseEntity<Void> saveSelectedCategories(@RequestBody SaveSelectedCategoriesDto saveSelectedCategoriesDto) {
+    public ResponseEntity<Void> saveSelectedCategories(@Valid @RequestBody SaveSelectedCategoriesDto saveSelectedCategoriesDto) {
         categoriesService.saveSelectedCategories(saveSelectedCategoriesDto.getCategoryIds());
 
         return ResponseEntity.noContent().build();

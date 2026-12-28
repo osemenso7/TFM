@@ -13,4 +13,6 @@ public class Consts {
     public static final String IS_GLOBAL = "is_global";
 
     public static final String UNCATEGORIZED = "Sin categorizar";
+
+    public static final int MAX_CATEGORY_NAME_LENGTH = 255;
 }

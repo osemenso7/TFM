@@ -13,4 +13,5 @@ public class ExceptionsUsers {
     public static final String USER_NOT_AUTHENTICATED = "Usuario no autenticado";
     public static final String INVALID_PASSWORD = "Contraseña no válida";
     public static final String PASSWORDS_DO_NOT_MATCH = "Las contraseñas no coinciden";
+    public static final String INVALID_USER = "Datos de usuario no válidos";
 }

@@ -15,5 +15,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SaveSelectedCategoriesDto {
 
+    @NotNull
     private List<@NotNull @Positive Long> categoryIds;
 }

@@ -74,7 +74,7 @@ public class DashboardService {
 
     @SuppressWarnings("null")
     private void validateSelectedImports(List<Long> importIds, Long userId) {
-        if (importIds == null || importIds.stream().anyMatch(importId -> importId == null)) {
+        if (importIds == null || importIds.stream().anyMatch(importId -> importId == null || importId <= 0)) {
             throw new InvalidDashboardException(ExceptionsDashboard.INVALID_IMPORT_SELECTION);
         }
 

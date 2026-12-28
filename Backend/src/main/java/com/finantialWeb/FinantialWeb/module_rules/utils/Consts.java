@@ -16,4 +16,6 @@ public class Consts {
     public static final String OPERATOR = "operator";
     public static final String VALUE = "value";
 
+    public static final int MAX_CONDITIONS = 20;
+    public static final int MAX_CONDITION_VALUE_LENGTH = 255;
 }

@@ -32,6 +32,6 @@ public class RuleCondition {
     @Column(name = Consts.OPERATOR, nullable = false, length = 30)
     private RuleOperator operator;
 
-    @Column(name = Consts.VALUE, nullable = false, length = 255)
+    @Column(name = Consts.VALUE, nullable = false, length = Consts.MAX_CONDITION_VALUE_LENGTH)
     private String value;
 }

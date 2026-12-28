@@ -2,6 +2,7 @@ package com.finantialWeb.FinantialWeb.module_categories.service;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -24,10 +25,8 @@ import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class CategoriesService {
 
@@ -60,17 +59,12 @@ public class CategoriesService {
     @SuppressWarnings("java:S1612")
     @Transactional 
     public void saveSelectedCategories(List<Long> categoryIds) {
-        Long userId = usersService.getAuthenticatedUser().getId();
-        List<UserCategory> previousCategories = usercategoryRepository.findById_UserId(userId);
-
-        if (categoryIds == null) {
-            usercategoryRepository.deleteAll(previousCategories);
-            return;
-        }
-
-        if (categoryIds.contains(null)) {
+        if (categoryIds == null || categoryIds.stream().anyMatch(Objects::isNull)) {
             throw new InvalidCategoryException(ExceptionsCategories.INVALID_CATEGORY);
         }
+
+        Long userId = usersService.getAuthenticatedUser().getId();
+        List<UserCategory> previousCategories = usercategoryRepository.findById_UserId(userId);
 
         Set<Long> selectedCategoriesIds = new HashSet<>(categoryIds);
         selectedCategoriesIds.remove(getUncategorizedCategory().getId());
@@ -102,12 +96,11 @@ public class CategoriesService {
 
     @Transactional
     public CategoryDto createCategory(String name) {
-        User user = usersService.getAuthenticatedUser();
-
-        if (name == null || name.isBlank()) {
+        if (name == null || name.isBlank() || name.length() > Consts.MAX_CATEGORY_NAME_LENGTH) {
             throw new InvalidCategoryException(ExceptionsCategories.INVALID_CATEGORY);
         }
 
+        User user = usersService.getAuthenticatedUser();
         name = name.trim();
 
         if (categoryRepository.existsByNameAndIsGlobalTrueOrNameAndUser_Id(name, name, user.getId())) {
@@ -126,10 +119,14 @@ public class CategoriesService {
 
     @Transactional
     public void deleteCategory(Long categoryId) {
+        if (categoryId == null || categoryId <= 0) {
+            throw new InvalidCategoryException(ExceptionsCategories.INVALID_CATEGORY);
+        }
+
         User user = usersService.getAuthenticatedUser();
 
         Category category = categoryRepository.findByIdAndUser_IdAndIsGlobalFalse(categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
-        Category uncategorized = categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
+        Category uncategorized = getUncategorizedCategory();
 
         List<Transaction> transactions = transactionRepository.findByCategory_Id(categoryId);
         transactions.forEach(transaction -> {

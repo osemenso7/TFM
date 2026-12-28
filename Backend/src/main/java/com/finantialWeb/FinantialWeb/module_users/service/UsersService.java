@@ -4,6 +4,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,19 +31,36 @@ public class UsersService {
     private final PasswordEncoder passwordEncoder;
 
     public Optional<User> findByUsernameOrMail(String login) {
+        if (login == null || login.isBlank()) {
+            return Optional.empty();
+        }
+
         return useRepository.findByUsernameOrMail(login, login);
     }
 
     public Optional<User> findByUsername(String username) {
+        if (username == null || username.isBlank()) {
+            return Optional.empty();
+        }
+
         return useRepository.findByUsername(username);
     }
 
     public User findById(Long userId) {
+        if (userId == null || userId <= 0) {
+            throw new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND);
+        }
+
         return useRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND + userId));
     }
 
     public User getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+            throw new AuthenticationCredentialsNotFoundException(ExceptionsUsers.USER_NOT_AUTHENTICATED);
+        }
+
         String username = authentication.getName();
 
         return findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
@@ -60,12 +79,16 @@ public class UsersService {
     }
 
     public UserDto register(RegisterUserDto registerDto) {
-        if (useRepository.existsByUsername(registerDto.getUsername()) || (useRepository.existsByMail(registerDto.getMail()))) {
-            throw new UserAlreadyExistsException(ExceptionsUsers.USER_ALREADY_EXISTS);
+        if (registerDto == null) {
+            throw new IllegalArgumentException(ExceptionsUsers.INVALID_USER);
         }
 
-        if (!isPasswordLengthValid(registerDto.getPassword())) {
+        if (!isPasswordValid(registerDto.getPassword())) {
             throw new InvalidPasswordException(ExceptionsUsers.INVALID_PASSWORD);
+        }
+
+        if (useRepository.existsByUsername(registerDto.getUsername()) || (useRepository.existsByMail(registerDto.getMail()))) {
+            throw new UserAlreadyExistsException(ExceptionsUsers.USER_ALREADY_EXISTS);
         }
 
         User user = User.builder()
@@ -83,17 +106,25 @@ public class UsersService {
     }
 
     public UserDto login(String login, String password) {
+        if (!isPasswordValid(password)) {
+            throw new InvalidCredentialsException(ExceptionsUsers.USER_INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED);
+        }
+
         User user = findByUsernameOrMail(login).orElseThrow(() -> new InvalidCredentialsException(ExceptionsUsers.USER_INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED));
 
-        if (!isPasswordLengthValid(password) || !passwordEncoder.matches(password, user.getPassword())) {
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new InvalidCredentialsException(ExceptionsUsers.USER_INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED);
         }
 
         return UserDto.from(user);
     }
 
-    public UserDto update(String username, UpdateUserDto updateUserDto) {
-        User user = findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
+    public UserDto update(UpdateUserDto updateUserDto) {
+        if (updateUserDto == null) {
+            throw new IllegalArgumentException(ExceptionsUsers.INVALID_USER);
+        }
+
+        User user = getAuthenticatedUser();
 
         if ((!user.getUsername().equals(updateUserDto.getUsername()) && useRepository.existsByUsername(updateUserDto.getUsername()))
                 || (!user.getMail().equals(updateUserDto.getMail()) && useRepository.existsByMail(updateUserDto.getMail()))) {
@@ -106,20 +137,18 @@ public class UsersService {
         return UserDto.from(updatedUser);
     }
 
-    public void delete(String username) {
-        User user = findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
+    public void delete() {
+        User user = getAuthenticatedUser();
 
         useRepository.delete(user);
     }
 
-    public void changePassword(String username, ChangePasswordDto changePwdDto) {
-        User user = findByUsername(username).orElseThrow(() -> new UserNotFoundException(ExceptionsUsers.USER_NOT_FOUND));
-
-        if (!isPasswordLengthValid(changePwdDto.getCurrentPassword()) || !isPasswordLengthValid(changePwdDto.getNewPassword())) {
-            throw new InvalidPasswordException(ExceptionsUsers.INVALID_PASSWORD);
+    public void changePassword(ChangePasswordDto changePwdDto) {
+        if (changePwdDto == null) {
+            throw new IllegalArgumentException(ExceptionsUsers.INVALID_USER);
         }
 
-        if (!passwordEncoder.matches(changePwdDto.getCurrentPassword(), user.getPassword())) {
+        if (!isPasswordValid(changePwdDto.getCurrentPassword()) || !isPasswordValid(changePwdDto.getNewPassword())) {
             throw new InvalidPasswordException(ExceptionsUsers.INVALID_PASSWORD);
         }
 
@@ -127,7 +156,13 @@ public class UsersService {
             throw new InvalidPasswordException(ExceptionsUsers.PASSWORDS_DO_NOT_MATCH);
         }
 
-        if (passwordEncoder.matches(changePwdDto.getNewPassword(), user.getPassword())) {
+        User user = getAuthenticatedUser();
+
+        if (!passwordEncoder.matches(changePwdDto.getCurrentPassword(), user.getPassword())) {
+            throw new InvalidPasswordException(ExceptionsUsers.INVALID_PASSWORD);
+        }
+
+        if (changePwdDto.getNewPassword().equals(changePwdDto.getCurrentPassword())) {
             throw new InvalidPasswordException(ExceptionsUsers.INVALID_PASSWORD);
         }
 
@@ -137,7 +172,9 @@ public class UsersService {
         useRepository.save(user);
     }
 
-    private boolean isPasswordLengthValid(String password) {
-        return (password.getBytes(StandardCharsets.UTF_8).length <= 72);
+    private boolean isPasswordValid(String password) {
+        return password != null
+                && !password.isBlank()
+                && password.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
 }

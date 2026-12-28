@@ -80,6 +80,8 @@ public class ImportsService {
 
     @Transactional(readOnly = true)
     public ImportResponseDto getImport(Long importId) {
+        validateImportId(importId);
+
         User user = usersService.getAuthenticatedUser();
         Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
 
@@ -128,6 +130,8 @@ public class ImportsService {
 
     @Transactional
     public ImportResponseDto applyManualRules(Long importId) {
+        validateImportId(importId);
+
         User user = usersService.getAuthenticatedUser();
         Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
         List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
@@ -149,6 +153,8 @@ public class ImportsService {
 
     @Transactional
     public ImportResponseDto undoManualRules(Long importId) {
+        validateImportId(importId);
+
         User user = usersService.getAuthenticatedUser();
         Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
         List<RuleApplicationChange> changes = ruleApplicationChangeRepository.findByUser_Id(user.getId());
@@ -171,6 +177,14 @@ public class ImportsService {
 
     @Transactional
     public void updateTransactionCategory(Long transactionId, Long categoryId) {
+        if (transactionId == null || transactionId <= 0) {
+            throw new InvalidImportException(ExceptionsImports.TRANSACTION_NOT_FOUND);
+        }
+
+        if (categoryId == null || categoryId <= 0) {
+            throw new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND);
+        }
+
         User user = usersService.getAuthenticatedUser();
         Transaction transaction = transactionRepository.findByIdAndImportFile_User_Id(transactionId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.TRANSACTION_NOT_FOUND));
         Category category = categoryRepository.findByIdAndIsGlobalTrueOrIdAndUser_Id(categoryId, categoryId, user.getId()).orElseThrow(() -> new InvalidCategoryException(ExceptionsCategories.CATEGORY_NOT_FOUND));
@@ -188,6 +202,8 @@ public class ImportsService {
 
     @Transactional
     public void deleteImport(Long importId) {
+        validateImportId(importId);
+
         User user = usersService.getAuthenticatedUser();
         Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
 
@@ -263,5 +279,11 @@ public class ImportsService {
         boolean canUndoRules = ruleApplicationChangeRepository.existsByUser_IdAndTransaction_ImportFile_Id(userId, importFile.getId());
 
         return ImportResponseDto.from(importFile, transactions, canUndoRules, null);
+    }
+
+    private void validateImportId(Long importId) {
+        if (importId == null || importId <= 0) {
+            throw new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND);
+        }
     }
 }

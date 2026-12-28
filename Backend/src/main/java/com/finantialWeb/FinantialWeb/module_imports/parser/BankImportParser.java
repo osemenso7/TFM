@@ -17,6 +17,10 @@ public interface BankImportParser {
     List<Transaction> parse(MultipartFile file) throws IOException;
 
     default void validateFile(MultipartFile file, String extension) {
+        if (file == null) {
+            throw new InvalidImportException(ExceptionsImports.INVALID_FILE);
+        }
+
         if (file.isEmpty()) {
             throw new InvalidImportException(ExceptionsImports.EMPTY_FILE);
         }

@@ -3,6 +3,7 @@ package com.finantialWeb.FinantialWeb.module_rules.controller.model;
 import java.util.List;
 
 import com.finantialWeb.FinantialWeb.module_rules.data.model.RuleEnums.MatchType;
+import com.finantialWeb.FinantialWeb.module_rules.utils.Consts;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -26,6 +27,6 @@ public class RuleRequestDto {
     private MatchType matchType;
 
     @NotEmpty
-    @Size(max = 20)
+    @Size(max = Consts.MAX_CONDITIONS)
     private List<@NotNull @Valid RuleConditionRequestDto> conditions;
 }

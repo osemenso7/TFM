@@ -2,13 +2,11 @@ package com.finantialWeb.FinantialWeb.module_users.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import com.finantialWeb.FinantialWeb.module_users.controller.model.*;
 import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
 import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.ExceptionsUsers;
-import com.finantialWeb.FinantialWeb.module_users.utils.exceptions.UserNotFoundException;
 import com.finantialWeb.FinantialWeb.security.JwtService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,7 +40,7 @@ public class UsersController {
                         schema = @Schema(implementation = UserDto.class)
                 )
         ),
-        @ApiResponse(responseCode = "400", description = ExceptionsUsers.USER_INVALID_CREDENTIALS),
+        @ApiResponse(responseCode = "400", description = ExceptionsUsers.INVALID_USER + " / " + ExceptionsUsers.INVALID_PASSWORD),
         @ApiResponse(responseCode = "409", description = ExceptionsUsers.USER_ALREADY_EXISTS)
     })
     @PostMapping
@@ -96,18 +94,17 @@ public class UsersController {
         @ApiResponse(responseCode = "404", description = ExceptionsUsers.USER_NOT_FOUND)
     })
     @GetMapping("/me")
-    public ResponseEntity<UserDto> getCurrentUser(Authentication authentication) {
-        String username = authentication.getName();
-        UserDto userDto = UserDto.from(userService.findByUsernameOrMail(username).orElseThrow(() -> new UserNotFoundException("User not found")));
+    public ResponseEntity<UserDto> getCurrentUser() {
+        UserDto userDto = UserDto.from(userService.getAuthenticatedUser());
 
         return ResponseEntity.ok(userDto);
     }
 
-     @Operation(
+    @Operation(
         operationId = "updateUser",
-        summary = "Update de usuario",
+        summary = "Actualizar usuario",
         description = "Modifica los datos de un usuario")
-     @ApiResponses(value = {
+    @ApiResponses(value = {
         @ApiResponse(
                 responseCode = "200",
                 description = "Usuario actualizado correctamente",
@@ -116,64 +113,48 @@ public class UsersController {
                         schema = @Schema(implementation = UserDto.class)
                 )
         ),
-        @ApiResponse(responseCode = "400", description = ExceptionsUsers.USER_INVALID_CREDENTIALS),
+        @ApiResponse(responseCode = "400", description = ExceptionsUsers.INVALID_USER),
         @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
         @ApiResponse(responseCode = "404", description = ExceptionsUsers.USER_NOT_FOUND),
         @ApiResponse(responseCode = "409", description = ExceptionsUsers.USER_ALREADY_EXISTS)
-     })
-     @PutMapping("/me")
-     public ResponseEntity<UserDto> update(Authentication authentication, @Valid @RequestBody UpdateUserDto updateUserDto) {
-        String username = authentication.getName();
-        UserDto updatedUser = userService.update(username, updateUserDto);
+    })
+    @PutMapping("/me")
+    public ResponseEntity<UserDto> update(@Valid @RequestBody UpdateUserDto updateUserDto) {
+        UserDto updatedUser = userService.update(updateUserDto);
 
         return ResponseEntity.ok(updatedUser);
-     }
+    }
 
-     @Operation(
+    @Operation(
         operationId = "deleteUser",
         summary = "Eliminar usuario",
         description = "Elimina un usuario de la base de datos")
-     @ApiResponses(value = {
-        @ApiResponse(
-                responseCode = "204",
-                description = "Usuario eliminado correctamente",
-                content = @Content(
-                        mediaType = "application/json",
-                        schema = @Schema(implementation = UserDto.class)
-                )
-        ),
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Usuario eliminado correctamente", content = @Content),
         @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
         @ApiResponse(responseCode = "404", description = ExceptionsUsers.USER_NOT_FOUND)
-     })
-     @DeleteMapping("/me")
-     public ResponseEntity<UserDto> delete(Authentication authentication) {
-        String username = authentication.getName();
-        userService.delete(username);
+    })
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> delete() {
+        userService.delete();
 
         return ResponseEntity.noContent().build();
-     }
+    }
 
-     @Operation(
-        operationId = "deleteUser",
-        summary = "Eliminar usuario",
-        description = "Elimina un usuario de la base de datos")
-     @ApiResponses(value = {
-        @ApiResponse(
-                responseCode = "204",
-                description = "Usuario eliminado correctamente",
-                content = @Content(
-                        mediaType = "application/json",
-                        schema = @Schema(implementation = UserDto.class)
-                )
-        ),
+    @Operation(
+        operationId = "changePassword",
+        summary = "Cambiar contraseña",
+        description = "Modifica la contraseña del usuario autenticado e invalida sus tokens JWT anteriores")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Contraseña modificada correctamente", content = @Content),
+        @ApiResponse(responseCode = "400", description = ExceptionsUsers.INVALID_PASSWORD + " / " + ExceptionsUsers.PASSWORDS_DO_NOT_MATCH),
         @ApiResponse(responseCode = "401", description = ExceptionsUsers.USER_NOT_AUTHENTICATED),
         @ApiResponse(responseCode = "404", description = ExceptionsUsers.USER_NOT_FOUND)
-     })
-     @PatchMapping("/me/pwd")
-     public ResponseEntity<UserDto> patch(Authentication authentication, @Valid @RequestBody ChangePasswordDto changePwdDto) {
-        String username = authentication.getName();
-        userService.changePassword(username, changePwdDto);
+    })
+    @PatchMapping("/me/pwd")
+    public ResponseEntity<Void> patch(@Valid @RequestBody ChangePasswordDto changePwdDto) {
+        userService.changePassword(changePwdDto);
 
         return ResponseEntity.noContent().build();
-     }
+    }
 }

@@ -2,6 +2,7 @@ package com.finantialWeb.FinantialWeb.module_rules.controller.model;
 
 import com.finantialWeb.FinantialWeb.module_rules.data.model.RuleEnums.RuleField;
 import com.finantialWeb.FinantialWeb.module_rules.data.model.RuleEnums.RuleOperator;
+import com.finantialWeb.FinantialWeb.module_rules.utils.Consts;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -22,6 +23,6 @@ public class RuleConditionRequestDto {
     private RuleOperator operator;
 
     @NotBlank
-    @Size(max = 255)
+    @Size(max = Consts.MAX_CONDITIONS)
     private String value;
 }
