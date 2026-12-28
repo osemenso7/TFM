@@ -80,7 +80,7 @@ public class UsersService {
 
     public UserDto register(RegisterUserDto registerDto) {
         if (registerDto == null) {
-            throw new IllegalArgumentException(ExceptionsUsers.INVALID_USER);
+            throw new InvalidUserException(ExceptionsUsers.INVALID_USER);
         }
 
         if (!isPasswordValid(registerDto.getPassword())) {
@@ -121,7 +121,7 @@ public class UsersService {
 
     public UserDto update(UpdateUserDto updateUserDto) {
         if (updateUserDto == null) {
-            throw new IllegalArgumentException(ExceptionsUsers.INVALID_USER);
+            throw new InvalidUserException(ExceptionsUsers.INVALID_USER);
         }
 
         User user = getAuthenticatedUser();
@@ -145,7 +145,7 @@ public class UsersService {
 
     public void changePassword(ChangePasswordDto changePwdDto) {
         if (changePwdDto == null) {
-            throw new IllegalArgumentException(ExceptionsUsers.INVALID_USER);
+            throw new InvalidUserException(ExceptionsUsers.INVALID_USER);
         }
 
         if (!isPasswordValid(changePwdDto.getCurrentPassword()) || !isPasswordValid(changePwdDto.getNewPassword())) {
