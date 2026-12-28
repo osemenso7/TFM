@@ -54,9 +54,8 @@ public class RulesService {
     }
 
     @Transactional(readOnly = true)
-    public RuleSet getEnabledRules() {
-        User user = usersService.getAuthenticatedUser();
-        List<Rule> rules = ruleRepository.findByUser_IdAndEnabledTrueOrderByPriorityAscIdAsc(user.getId());
+    public RuleSet getEnabledRules(Long userId) {
+        List<Rule> rules = ruleRepository.findByUser_IdAndEnabledTrueOrderByPriorityAscIdAsc(userId);
         Map<Long, List<RuleCondition>> conditionsByRuleId = getConditionsByRuleId(rules);
 
         return new RuleSet(rules, conditionsByRuleId);

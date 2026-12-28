@@ -120,7 +120,7 @@ class ImportsServiceTest {
     }
 
     private void mockEmptyRules() {
-        when(rulesService.getEnabledRules()).thenReturn(new RuleSet(List.of(), Map.of()));
+        when(rulesService.getEnabledRules(user.getId())).thenReturn(new RuleSet(List.of(), Map.of()));
     }
 
     private void mockSupermarketRule() {
@@ -139,11 +139,11 @@ class ImportsServiceTest {
                 .value("MERCADONA")
                 .build();
 
-        when(rulesService.getEnabledRules()).thenReturn(new RuleSet(List.of(rule), Map.of(rule.getId(), List.of(condition))));
+        when(rulesService.getEnabledRules(user.getId())).thenReturn(new RuleSet(List.of(rule), Map.of(rule.getId(), List.of(condition))));
     }
 
     private void mockSelectedCategories(Long... categoryIds) {
-        when(categoriesService.getSelectedCategories()).thenReturn(List.of(categoryIds));
+        when(categoriesService.getSelectedCategories(user.getId())).thenReturn(List.of(categoryIds));
     }
 
     private void mockPredictions(PredictionOutputDto... predictions) {

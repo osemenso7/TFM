@@ -96,8 +96,8 @@ public class ImportsService {
         Category uncategorized = categoryRepository.findByNameAndIsGlobalTrue(Consts.UNCATEGORIZED).orElseThrow();
 
         transactions.forEach(transaction -> transaction.setCategory(uncategorized));
-        applyRules(transactions, false);
-        String warning = applyMachineLearning(transactions);
+        applyRules(transactions, false, user.getId());
+        String warning = applyMachineLearning(transactions, user.getId());
 
         String filename = file.getOriginalFilename();
         int extensionIndex = filename.lastIndexOf('.');
@@ -136,7 +136,7 @@ public class ImportsService {
         Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
         List<Transaction> transactions = transactionRepository.findByImportFile_Id(importFile.getId());
 
-        List<RuleApplicationChange> changes = applyRules(transactions, true);
+        List<RuleApplicationChange> changes = applyRules(transactions, true, user.getId());
         boolean canUndoRules;
 
         if (!changes.isEmpty()) {
@@ -207,12 +207,6 @@ public class ImportsService {
         User user = usersService.getAuthenticatedUser();
         Import importFile = importRepository.findByIdAndUser_Id(importId, user.getId()).orElseThrow(() -> new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND));
 
-        ruleApplicationChangeRepository.deleteByUser_IdAndTransaction_ImportFile_Id(user.getId(), importId);
-        ruleApplicationChangeRepository.flush();
-
-        transactionRepository.deleteByImportFile_Id(importId);
-        transactionRepository.flush();
-
         importRepository.delete(importFile);
     }
 
@@ -222,8 +216,8 @@ public class ImportsService {
                                     .findFirst().orElseThrow(() -> new InvalidImportException(ExceptionsImports.UNSUPPORTED_BANK));
     }
 
-    private List<RuleApplicationChange> applyRules(List<Transaction> transactions, boolean registerChanges) {
-        RuleSet ruleSet = rulesService.getEnabledRules();
+    private List<RuleApplicationChange> applyRules(List<Transaction> transactions, boolean registerChanges, Long userId) {
+        RuleSet ruleSet = rulesService.getEnabledRules(userId);
         List<RuleApplicationChange> changes = new ArrayList<>();
 
         if (ruleSet.rules().isEmpty()) {
@@ -262,8 +256,8 @@ public class ImportsService {
         transaction.setClassificationSource(ClassificationSource.RULE);
     }
 
-    private String applyMachineLearning(List<Transaction> transactions) {
-        Set<Long> selectedCategoryIds = new HashSet<>(categoriesService.getSelectedCategories());
+    private String applyMachineLearning(List<Transaction> transactions, Long userId) {
+        Set<Long> selectedCategoryIds = new HashSet<>(categoriesService.getSelectedCategories(userId));
 
         try {
             classificationService.classifyTransactions(transactions, selectedCategoryIds);

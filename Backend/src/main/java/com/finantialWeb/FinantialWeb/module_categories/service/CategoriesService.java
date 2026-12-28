@@ -47,13 +47,18 @@ public class CategoriesService {
 
     public List<Long> getSelectedCategories() {
         Long userId = usersService.getAuthenticatedUser().getId();
+
+        return getSelectedCategories(userId);
+    }
+
+    public List<Long> getSelectedCategories(Long userId) {
         Long uncategorizedId = getUncategorizedCategory().getId();
 
         return usercategoryRepository.findById_UserId(userId)
-                                            .stream()
-                                            .map(userCategory -> userCategory.getId().getCategoryId())
-                                            .filter(categoryId -> !categoryId.equals(uncategorizedId))
-                                            .toList();
+                                    .stream()
+                                    .map(userCategory -> userCategory.getId().getCategoryId())
+                                    .filter(categoryId -> !categoryId.equals(uncategorizedId))
+                                    .toList();
     }
 
     @SuppressWarnings("java:S1612")

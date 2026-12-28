@@ -132,9 +132,8 @@ public class UsersService {
         }
 
         user.update(updateUserDto);
-        User updatedUser = useRepository.save(user);
 
-        return UserDto.from(updatedUser);
+        return UserDto.from(user);
     }
 
     public void delete() {
@@ -168,8 +167,6 @@ public class UsersService {
 
         user.setPassword(passwordEncoder.encode(changePwdDto.getNewPassword()));
         user.setTokenVersion(user.getTokenVersion() + 1);
-
-        useRepository.save(user);
     }
 
     private boolean isPasswordValid(String password) {

@@ -21,13 +21,13 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = Consts.USERNAME, unique = true)
+    @Column(name = Consts.USERNAME, nullable = false, unique = true)
     private String username;
 
-    @Column(name = Consts.PASSWORD)
+    @Column(name = Consts.PASSWORD, nullable = false)
     private String password;
 
-    @Column(name = Consts.MAIL, unique = true)
+    @Column(name = Consts.MAIL, nullable = false, unique = true)
     private String mail;
 
     @Column(name = Consts.NAME)

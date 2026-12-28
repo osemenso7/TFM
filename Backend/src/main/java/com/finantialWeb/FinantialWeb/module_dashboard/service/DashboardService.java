@@ -12,7 +12,6 @@ import com.finantialWeb.FinantialWeb.module_dashboard.utils.Consts;
 import com.finantialWeb.FinantialWeb.module_dashboard.utils.exceptions.ExceptionsDashboard;
 import com.finantialWeb.FinantialWeb.module_dashboard.utils.exceptions.InvalidDashboardException;
 import com.finantialWeb.FinantialWeb.module_imports.data.ImportJpaRepository;
-import com.finantialWeb.FinantialWeb.module_imports.data.model.Import;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.ExceptionsImports;
 import com.finantialWeb.FinantialWeb.module_imports.utils.exceptions.InvalidImportException;
 import com.finantialWeb.FinantialWeb.module_users.service.UsersService;
@@ -61,11 +60,10 @@ public class DashboardService {
 
             if (dashboardImport == null) {
                 dashboardImport = UserDashboardImport.createUserDashboardImport(userId, importId, position);
+                importsToSave.add(dashboardImport);
             } else {
                 dashboardImport.setPosition(position);
             }
-
-            importsToSave.add(dashboardImport);
         }
 
         userDashboardImportRepository.deleteAll(importsToDelete);
@@ -92,12 +90,9 @@ public class DashboardService {
             return;
         }
 
-        Set<Long> availableImportIds = importRepository.findByUser_IdOrderByImportedAtDescIdDesc(userId)
-                                                        .stream()
-                                                        .map(Import::getId)
-                                                        .collect(Collectors.toSet());
+        long availableImports = importRepository.countByUser_IdAndIdIn(userId, selectedImportIds);
 
-        if (!availableImportIds.containsAll(selectedImportIds)) {
+        if (availableImports != selectedImportIds.size()) {
             throw new InvalidImportException(ExceptionsImports.IMPORT_NOT_FOUND);
         }
     }
