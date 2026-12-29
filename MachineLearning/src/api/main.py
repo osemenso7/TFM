@@ -1,4 +1,5 @@
 import logging
+import os
 
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, HTTPException
@@ -17,7 +18,15 @@ async def lifespan(app: FastAPI):
     del app.state.classification_service
 
 
-app = FastAPI(title="Transaction Classification API", lifespan=lifespan)
+SWAGGER_ENABLED = os.getenv("SWAGGER_ENABLED", "true").lower() == "true"
+
+app = FastAPI(
+    title="Transaction Classification API",
+    lifespan=lifespan,
+    docs_url="/docs" if SWAGGER_ENABLED else None,
+    redoc_url="/redoc" if SWAGGER_ENABLED else None,
+    openapi_url="/openapi.json" if SWAGGER_ENABLED else None
+)
 
 
 @app.get("/health")

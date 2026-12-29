@@ -1,4 +1,6 @@
-const API_URL = 'http://localhost:8081/finantialweb/categories';
+import { BASE_API_URL } from '../Config/ApiConfig';
+
+const API_URL = `${BASE_API_URL}/categories`;
 
 export const requestCategories = async (token) => {
     const response = await fetch(`${API_URL}`, {

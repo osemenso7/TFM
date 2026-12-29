@@ -1,4 +1,6 @@
-const API_URL = 'http://localhost:8081/finantialweb';
+import { BASE_API_URL } from '../Config/ApiConfig';
+
+const API_URL = BASE_API_URL
 
 export const requestRegister = async (credentials) => {
     const response = await fetch(`${API_URL}/users`, {

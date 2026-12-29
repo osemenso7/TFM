@@ -16,7 +16,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: ${SHOW_SQL:true}
     properties:
       hibernate:
         "[format_sql]": true
@@ -25,8 +25,14 @@ spring:
 classification:
   api:
     url: ${CLASSIFICATION_API_URL:http://127.0.0.1:8000}
-    connect-timeout: 1000
-    read-timeout: 3000
+    connect-timeout: ${CLASSIFICATION_CONNECT_TIMEOUT:1000}
+    read-timeout: ${CLASSIFICATION_READ_TIMEOUT:3000}
 
 server:
-  port: 8082
+  port: ${PORT:8082}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}

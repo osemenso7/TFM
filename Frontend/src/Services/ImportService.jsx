@@ -1,4 +1,6 @@
-const API_URL = 'http://localhost:8081/finantialweb/imports';
+import { BASE_API_URL } from '../Config/ApiConfig';
+
+const API_URL = `${BASE_API_URL}/imports`;
 
 export const requestImportFile  = async (file, bank, token) => {
     const formData = new FormData();
